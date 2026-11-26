@@ -48,7 +48,9 @@ let package = Package(
                 .copy("Discord/Resources/WhiskyDiscordBridge.exe"),
                 // Carries `client-id.txt` when a build was given one. The file
                 // is gitignored, so a plain checkout copies an empty directory.
-                .copy("Discord/Local")
+                .copy("Discord/Local"),
+                // The Rosetta-free experiment's setup scripts.
+                .copy("Wine/Resources/RosettaFree")
             ]
         ),
         .testTarget(

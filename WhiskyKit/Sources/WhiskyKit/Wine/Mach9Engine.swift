@@ -33,6 +33,37 @@ public enum Mach9Engine {
         FileManager.default.isExecutableFile(atPath: wineURL.path(percentEncoded: false))
     }
 
+    /// Whether the setup script has finished, first sign-in included.
+    public static var isSetUp: Bool {
+        isInstalled && [".first-sign-in", "steam-wrap.sh"].allSatisfy {
+            FileManager.default.fileExists(atPath: root.appending(path: $0).path(percentEncoded: false))
+        }
+    }
+
+    /// Opens the setup script in Terminal, where it shows its progress and
+    /// waits while the user signs in to Steam. It runs from a copy outside the
+    /// app bundle.
+    @MainActor
+    public static func openSetup() throws {
+        guard let source = Bundle.module.url(forResource: "RosettaFree", withExtension: nil) else {
+            throw Mach9Error.noSetup
+        }
+        let manager = FileManager.default
+        let folder = root.appending(path: "setup")
+        try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        for name in ["setup.command", "mach9-steam-wrap.sh", "launch-option.pl"] {
+            let target = folder.appending(path: name)
+            try? manager.removeItem(at: target)
+            try manager.copyItem(at: source.appending(path: name), to: target)
+            try manager.setAttributes(
+                [.posixPermissions: 0o755], ofItemAtPath: target.path(percentEncoded: false)
+            )
+        }
+        guard NSWorkspace.shared.open(folder.appending(path: "setup.command")) else {
+            throw Mach9Error.noSetup
+        }
+    }
+
     /// Marks a bottle whose prefix this engine made.
     static let prefixMarker = ".mach9-prefix"
 
@@ -62,7 +93,7 @@ public enum Mach9Engine {
     }
 
     /// Launches a mod's Steam game through Mac Steam, so it signs in. The game's
-    /// launch option runs `scripts/mach9-steam-wrap.sh`, installed at
+    /// launch option runs `mach9-steam-wrap.sh`, installed by the setup as
     /// `steam-wrap.sh` under ``root``, which picks this request up.
     @MainActor
     public static func launchMod(in folder: URL, appID: Int) throws {
@@ -127,11 +158,13 @@ public enum Mach9Engine {
 enum Mach9Error: LocalizedError {
     case notInstalled
     case noSteam
+    case noSetup
     case windowsSteam
 
     var errorDescription: String? {
         switch self {
-        case .notInstalled: "The Mach9 engine for mods isn't installed."
+        case .notInstalled: "Run Set Up Rosetta-Free from the BetterWhisky menu first."
+        case .noSetup: "The Rosetta-free setup couldn't be opened."
         case .windowsSteam: "The Rosetta-free build doesn't run Windows Steam. Use Steam for Mac."
         case .noSteam: "Steam for Mac couldn't be opened."
         }

@@ -63,7 +63,8 @@ struct WhiskyApp: App {
 
     init() {
         updaterController = SPUStandardUpdaterController(
-            startingUpdater: true,
+            // The experiment must not update itself into the normal app.
+            startingUpdater: !Rosetta2.isBlocked,
             updaterDelegate: nil,
             userDriverDelegate: SparkleUpdaterDelegate.shared
         )
@@ -211,6 +212,15 @@ struct WhiskyApp: App {
         .commands {
             CommandGroup(after: .appInfo) {
                 SparkleView(updater: updaterController.updater)
+                if Rosetta2.isBlocked {
+                    Button("Set Up Rosetta-Free…") {
+                        do {
+                            try Mach9Engine.openSetup()
+                        } catch {
+                            NSAlert(error: error).runModal()
+                        }
+                    }
+                }
             }
             CommandGroup(before: .systemServices) {
                 Divider()
