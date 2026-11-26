@@ -62,16 +62,19 @@ struct WelcomeView: View {
             .padding(.horizontal)
             Spacer()
             Form {
-                InstallStatusView(
-                    isInstalled: $rosettaInstalled,
-                    shouldCheckInstallStatus: $shouldCheckInstallStatus,
-                    name: "Rosetta"
-                )
+                // A Rosetta-free build never checks for Rosetta, so it says nothing about it.
+                if !Rosetta2.isBlocked {
+                    InstallStatusView(
+                        isInstalled: $rosettaInstalled,
+                        shouldCheckInstallStatus: $shouldCheckInstallStatus,
+                        name: "Rosetta"
+                    )
+                }
                 InstallStatusView(
                     isInstalled: $whiskyWineInstalled,
                     shouldCheckInstallStatus: $shouldCheckInstallStatus,
-                    showUninstall: true,
-                    name: "WhiskyWine"
+                    showUninstall: !Rosetta2.isBlocked,
+                    name: Rosetta2.isBlocked ? "Mach9" : "WhiskyWine"
                 )
             }
             .formStyle(.grouped)
