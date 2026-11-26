@@ -38,7 +38,10 @@ public extension Program {
     func launch(
         args: [String], onOutput: (@MainActor (ProcessOutput) -> Void)? = nil
     ) async throws -> Wine.ProgramRunResult {
-        try await Wine.runProgram(at: url, bottle: bottle, programSettings: settings, onOutput: onOutput) {
+        if Rosetta2.isBlocked {
+            return try await Mach9Engine.run(at: url, args: args, prefix: bottle.url, onOutput: onOutput)
+        }
+        return try await Wine.runProgram(at: url, bottle: bottle, programSettings: settings, onOutput: onOutput) {
             try await prepareLaunch(args: args)
         }
     }

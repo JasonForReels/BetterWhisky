@@ -258,12 +258,13 @@ struct ContentView: View {
 
             // Rosetta too: a major macOS update can remove it, and the x86_64 Wine
             // then fails every launch with "Bad CPU type in executable".
-            if !WhiskyWineInstaller.isWhiskyWineInstalled() || !Rosetta2.isRosettaInstalled {
+            if !Rosetta2.isBlocked,
+               !WhiskyWineInstaller.isWhiskyWineInstalled() || !Rosetta2.isRosettaInstalled {
                 showSetup = true
             }
             // Settings' "Automatically check for WhiskyWine updates" gates only
             // this launch-time check.
-            guard WhiskyWineInstaller.automaticUpdateChecksEnabled() else { return }
+            guard !Rosetta2.isBlocked, WhiskyWineInstaller.automaticUpdateChecksEnabled() else { return }
             let task = Task.detached {
                 await WhiskyWineInstaller.shouldUpdateWhiskyWine()
             }

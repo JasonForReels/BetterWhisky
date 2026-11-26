@@ -125,7 +125,7 @@ struct WelcomeView: View {
     }
 
     func checkInstallStatus() {
-        rosettaInstalled = Rosetta2.isRosettaInstalled
+        rosettaInstalled = Rosetta2.isSetupSatisfied
         whiskyWineInstalled = WhiskyWineInstaller.isWhiskyWineInstalled()
     }
 }

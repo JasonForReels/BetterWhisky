@@ -75,7 +75,7 @@ struct SetupView: View {
             // goes through the welcome screen to the Rosetta step, which then
             // continues to the download because an update is pending.
             if updatingRuntime {
-                if Rosetta2.isRosettaInstalled {
+                if Rosetta2.isSetupSatisfied {
                     path = [.whiskyWineDownload]
                 }
                 return
@@ -89,7 +89,7 @@ struct SetupView: View {
             // not `firstTime`, is what keeps the welcome screen reachable. A missing
             // Rosetta also keeps it, since the welcome screen routes to the Rosetta
             // step first and the download stage would skip it.
-            if !firstTime, Telemetry.consent != .undecided, Rosetta2.isRosettaInstalled,
+            if !firstTime, Telemetry.consent != .undecided, Rosetta2.isSetupSatisfied,
                !WhiskyWineInstaller.isWhiskyWineInstalled() {
                 path = [.whiskyWineDownload]
             }

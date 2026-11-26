@@ -61,7 +61,14 @@ extension Wine {
         at url: URL, bottle: Bottle, request: ProgramLaunchRequest,
         onOutput: (@MainActor (ProcessOutput) -> Void)?
     ) async throws -> ProgramRunResult {
-        try await runProgram(at: url, bottle: bottle, programSettings: request.programSettings, onOutput: onOutput) {
+        if Rosetta2.isBlocked {
+            return try await Mach9Engine.run(
+                at: url, args: request.args, prefix: bottle.url, onOutput: onOutput
+            )
+        }
+        return try await runProgram(
+            at: url, bottle: bottle, programSettings: request.programSettings, onOutput: onOutput
+        ) {
             // Run... and opening a file with Whisky launch through here, so the
             // audio settings (the pinned output device among them) reach the
             // registry on these launches too.

@@ -125,7 +125,11 @@ public class WhiskyWineInstaller {
     ///
     /// - Returns: `true` only if the runtime is present and runnable.
     public static func isWhiskyWineInstalled() -> Bool {
-        isRuntimePresent(inLibraryFolder: libraryFolder)
+        // The Rosetta-free build's runtime is Mach9.
+        if Rosetta2.isBlocked {
+            return Mach9Engine.isInstalled
+        }
+        return isRuntimePresent(inLibraryFolder: libraryFolder)
     }
 
     /// Whether a usable runtime exists under `folder` — both the version plist

@@ -89,9 +89,11 @@ public class Wine {
     ///
     /// This is the main Wine binary used to execute Windows applications.
     /// The binary is located within the WhiskyWine installation directory.
-    public static let wineBinary: URL = WhiskyWineInstaller.binFolder.appending(path: "wine64")
+    public static let wineBinary: URL = Rosetta2.isBlocked
+        ? Mach9Engine.wineURL : WhiskyWineInstaller.binFolder.appending(path: "wine64")
     /// URL to the `wineserver` binary for Wine server management.
-    private static let wineserverBinary: URL = WhiskyWineInstaller.binFolder.appending(path: "wineserver")
+    private static let wineserverBinary: URL = Rosetta2.isBlocked
+        ? Mach9Engine.wineserverURL : WhiskyWineInstaller.binFolder.appending(path: "wineserver")
 
     /// Run a process on a executable file given by the `executableURL`
     private static func runProcess(

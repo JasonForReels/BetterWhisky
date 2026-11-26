@@ -55,6 +55,12 @@ public extension Process {
         completion: ProcessOutputCompletion? = nil,
         lateOutput: AsyncStream<ProcessOutput>.Continuation? = nil
     ) throws -> AsyncStream<ProcessOutput> {
+        if Rosetta2.isBlocked, let executableURL, Rosetta2.isIntelOnly(executableURL) {
+            throw RosettaBlockedError(program: executableURL.lastPathComponent)
+        }
+        if Rosetta2.isBlocked, let executableURL {
+            try Mach9Engine.claimPrefix(for: executableURL, environment: environment)
+        }
         let (stream, continuation) = AsyncStream.makeStream(of: ProcessOutput.self)
         let reader = ProcessOutputReader(
             continuation: continuation,
