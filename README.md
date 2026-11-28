@@ -17,11 +17,17 @@
   · <a href="https://whisky.jasonforreels.com">Website</a>
 </p>
 
-**Contents:** [Install](#install) · [How to use BetterWhisky](#how-to-use-betterwhisky)
-([Make a bottle](#1-make-a-bottle) · [Install Steam](#2-install-steam-or-any-windows-program) ·
-[Play](#3-play) · [Mods and profiles](#4-add-mods-with-profiles) ·
-[**Town of Us: Mira, step by step**](#play-town-of-us-mira-step-by-step) ·
-[Bottle settings](#change-a-bottles-settings)) · [What BetterWhisky adds](#what-betterwhisky-adds) ·
+<p align="center">
+  <a href="#install"><img alt="Install" src="https://img.shields.io/badge/Install-2b2b2b?style=for-the-badge"></a>
+  <a href="#1-make-a-bottle"><img alt="1. Make a bottle" src="https://img.shields.io/badge/1._Make_a_bottle-2b2b2b?style=for-the-badge"></a>
+  <a href="#2-install-steam-or-any-windows-program"><img alt="2. Install Steam" src="https://img.shields.io/badge/2._Install_Steam-2b2b2b?style=for-the-badge"></a>
+  <a href="#3-play"><img alt="3. Play" src="https://img.shields.io/badge/3._Play-2b2b2b?style=for-the-badge"></a>
+  <a href="#4-add-mods-with-profiles"><img alt="4. Add mods with profiles" src="https://img.shields.io/badge/4._Add_mods-2b2b2b?style=for-the-badge"></a>
+  <a href="#play-town-of-us-mira-step-by-step"><img alt="Town of Us: Mira, step by step" src="https://img.shields.io/badge/Town_of_Us:_Mira_step_by_step-c0392b?style=for-the-badge"></a>
+  <a href="#change-a-bottles-settings"><img alt="Bottle settings" src="https://img.shields.io/badge/Bottle_settings-2b2b2b?style=for-the-badge"></a>
+</p>
+
+**More:** [What BetterWhisky adds](#what-betterwhisky-adds) ·
 [How a modded start works](#how-a-modded-start-works) · [Memory](#memory) ·
 [Requirements](#requirements) · [Building](#building) · [Known issues](#known-issues) ·
 [Everything else from Whisky](#everything-else-from-whisky) · [Credits](#credits)
