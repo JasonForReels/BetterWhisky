@@ -17,6 +17,15 @@
   · <a href="https://whisky.jasonforreels.com">Website</a>
 </p>
 
+**Contents:** [Install](#install) · [How to use BetterWhisky](#how-to-use-betterwhisky)
+([Make a bottle](#1-make-a-bottle) · [Install Steam](#2-install-steam-or-any-windows-program) ·
+[Play](#3-play) · [Mods and profiles](#4-add-mods-with-profiles) ·
+[**Town of Us: Mira, step by step**](#play-town-of-us-mira-step-by-step) ·
+[Bottle settings](#change-a-bottles-settings)) · [What BetterWhisky adds](#what-betterwhisky-adds) ·
+[How a modded start works](#how-a-modded-start-works) · [Memory](#memory) ·
+[Requirements](#requirements) · [Building](#building) · [Known issues](#known-issues) ·
+[Everything else from Whisky](#everything-else-from-whisky) · [Credits](#credits)
+
 <img alt="BetterWhisky Library: Among Us with the profile button beside Play, and LevelImposter, StellarRoles, Town of Us: Mira and BetterCrewLink under Recently Played" src="./images/screenshots/library.png">
 
 *Each mod profile gets its own card, with its mod's logo. The button beside Play picks which profile to play.*
