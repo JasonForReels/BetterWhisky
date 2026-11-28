@@ -80,6 +80,27 @@ Each mod in a profile has its own on/off switch. To play, press **Play** on the 
 profile button beside **Play** on the Library banner, or right-click a game and choose
 **Play With**. Mods update themselves; a profile's **⋯** menu copies, renames or removes it.
 
+### Play Town of Us: Mira, step by step
+
+You don't need to download `SteamSetup.exe` yourself: **Set Up Steam** installs Steam for you.
+
+1. Check your Mac: Apple menu → **About This Mac**. You need an **M1, M2, M3** or newer chip and
+   **macOS 15 Sequoia** or newer.
+2. Download BetterWhisky (see [Install](#install)), move it to Applications, and open it. Let the
+   first-time setup finish.
+3. Click **Set Up Steam** (in the sidebar or the Library) and wait while it creates the bottle and
+   installs Steam.
+4. Sign in to Steam. You sign in to Steam directly; BetterWhisky doesn't see or store your password.
+5. Install **Among Us** from your Steam library.
+6. In BetterWhisky's **Library**, hover the Among Us card and click the **gear**.
+7. Click **New Profile** and name it (for example *TownOfUs: Mira*).
+8. Click **Add Mod** and choose **Town of Us: Mira**. Wait for it to download and install, then
+   click **Done**.
+9. Launch the **TownOfUs: Mira** tile.
+
+The first time, BetterWhisky opens plain Among Us briefly to sign in to your account, closes it,
+then starts Town of Us: Mira. The BetterWhisky pop-up shows its progress.
+
 ### Change a bottle's settings
 
 **Bottles** → your bottle → **Bottle Configuration**. Settings are grouped like System Settings:
