@@ -2,20 +2,24 @@
 
   # BetterWhisky
 
-  **Windows games, at home on your Mac.** Your Steam Library, the Steam Store and your other
-  Windows games in one app, with bottles that set themselves up, DirectX on Metal, working
-  launchers and a built-in troubleshooter. And when you want mods: profiles with any mix of
-  them, installed in one click and started through Steam so you stay signed in.
+  **Windows games, at home on your Mac.** Steam, your other Windows games and one-click mods,
+  in one app.
 
-  A fork of [frankea/Whisky](https://github.com/frankea/Whisky), the community continuation of
-  [Whisky](https://github.com/whisky-app/whisky). Not affiliated with either project.
+  <a href="https://github.com/JasonForReels/BetterWhisky/releases/latest"><img alt="Download BetterWhisky for Mac" src="https://img.shields.io/badge/Download_for_Mac-0a84ff?style=for-the-badge"></a>
+
+  <a href="#install"><img alt="Install" src="https://img.shields.io/badge/Install-2b2b2b?style=flat-square"></a>
+  <a href="#1-make-a-bottle"><img alt="1. Make a bottle" src="https://img.shields.io/badge/1._Make_a_bottle-2b2b2b?style=flat-square"></a>
+  <a href="#2-install-steam-or-any-windows-program"><img alt="2. Install Steam" src="https://img.shields.io/badge/2._Install_Steam-2b2b2b?style=flat-square"></a>
+  <a href="#3-play"><img alt="3. Play" src="https://img.shields.io/badge/3._Play-2b2b2b?style=flat-square"></a>
+  <a href="#4-add-mods-with-profiles"><img alt="4. Add mods" src="https://img.shields.io/badge/4._Add_mods-2b2b2b?style=flat-square"></a>
+  <a href="#play-town-of-us-mira-step-by-step"><img alt="Town of Us: Mira guide" src="https://img.shields.io/badge/Town_of_Us:_Mira_guide-c0392b?style=flat-square"></a>
+  <a href="#change-a-bottles-settings"><img alt="Bottle settings" src="https://img.shields.io/badge/Bottle_settings-2b2b2b?style=flat-square"></a>
+
+  <sub>A fork of <a href="https://github.com/frankea/Whisky">frankea/Whisky</a>, which continues
+  <a href="https://github.com/whisky-app/whisky">Whisky</a>. Not affiliated with either.
+  · <a href="https://whisky.jasonforreels.com">Website</a></sub>
 
 </div>
-
-<p align="center">
-  <a href="https://github.com/JasonForReels/BetterWhisky/releases/latest"><b>Download BetterWhisky for Mac</b></a>
-  · <a href="https://whisky.jasonforreels.com">Website</a>
-</p>
 
 <img alt="BetterWhisky Library: Among Us with the profile button beside Play, and LevelImposter, StellarRoles, Town of Us: Mira and BetterCrewLink under Recently Played" src="./images/screenshots/library.png">
 
@@ -26,10 +30,16 @@
 1. Download `BetterWhisky-<version>.dmg` from the [latest release](https://github.com/JasonForReels/BetterWhisky/releases/latest).
    It's signed and notarised by Apple.
 2. Open the DMG and drag **BetterWhisky** into **Applications**, then open it from there.
-3. On first launch, BetterWhisky sets itself up: it installs Rosetta 2 if your Mac doesn't have
-   it and downloads the Wine engine (about 480 MB). This happens once.
+3. On first launch, BetterWhisky sets itself up: it will install Rosetta 2 if your Mac doesn't have
+   it and downloads the Wine engine (about 480 MB). This only happens once.
 
 BetterWhisky updates itself after that. When a new version is out, it offers to install it.
+
+## Requirements
+
+- Apple Silicon Mac, macOS Sequoia 15.0 or later
+- Rosetta 2 (installed during first-run setup)
+- About 1.5 GB for the Wine engine, plus your bottles and games
 
 ## How to use BetterWhisky
 
@@ -46,7 +56,7 @@ A **bottle** is its own Windows setup on your Mac. Games installed in it share i
 1. Download the Windows installer from the program's site, for example `SteamSetup.exe` from
    [steampowered.com](https://store.steampowered.com/about/).
 2. Open the **Bottles** tab, click your bottle, then click **▶ Run…** in the toolbar and choose
-   the installer. You can also drag the `.exe` onto the BetterWhisky window.
+   the installer. You can also drag the `.exe` app onto the BetterWhisky window.
 3. Follow the installer as you would on Windows.
 
 Installed programs and Steam games appear in the **Library** tab on their own. To keep a program
@@ -56,7 +66,7 @@ handy, pin it: **Bottles** → your bottle → **Pin Program**.
 
 - In the **Library**, click a game, or hover it and click **▶**. Steam games start through
   Steam, so you stay signed in.
-- **Search** finds games, mods and bottles as you type.
+- **Search** allows you to finds games, mods and bottles as you type.
 - Right-click a card for **Mods…**, **Configure Bottle**, or, for a pinned program,
   **Show in Finder** and **Remove Pin**.
 
@@ -79,6 +89,27 @@ Town of Us: Mira on its own, or all three.
 Each mod in a profile has its own on/off switch. To play, press **Play** on the profile, use the
 profile button beside **Play** on the Library banner, or right-click a game and choose
 **Play With**. Mods update themselves; a profile's **⋯** menu copies, renames or removes it.
+
+### Play Town of Us: Mira, step by step
+
+You don't need to download `SteamSetup.exe` yourself: **Set Up Steam** installs Steam for you.
+
+1. Check your Mac: Apple menu → **About This Mac**. You need an **M1, M2, M3** or newer chip and
+   **macOS 15 Sequoia** or newer.
+2. Download BetterWhisky (see [Install](#install)), move it to Applications, and open it. Let the
+   first-time setup finish.
+3. Click **Set Up Steam** (in the sidebar or the Library) and wait while it creates the bottle and
+   installs Steam.
+4. Sign in to Steam. You sign in to Steam directly; BetterWhisky doesn't see or store your password.
+5. Install **Among Us** from your Steam library.
+6. In BetterWhisky's **Library**, hover the Among Us card and click the **gear**.
+7. Click **New Profile** and name it (for example *TownOfUs: Mira*).
+8. Click **Add Mod** and choose **Town of Us: Mira**. Wait for it to download and install, then
+   click **Done**.
+9. Launch the **TownOfUs: Mira** tile.
+
+The first time, BetterWhisky opens plain Among Us briefly to sign in to your account, closes it,
+then starts Town of Us: Mira. The BetterWhisky pop-up shows its progress.
 
 ### Change a bottle's settings
 
@@ -130,6 +161,9 @@ game's crash log.
 
 ## How a modded start works
 
+<details>
+<summary>How Play starts a modded game</summary>
+
 ```text
 Play  →  Steam (already running)  →  launch script picks the version  →  BepInEx loads the mod  →  game
 ```
@@ -141,7 +175,12 @@ Play  →  Steam (already running)  →  launch script picks the version  →  B
 3. BepInEx needs Wine to use the mod's `winhttp.dll`; BetterWhisky sets that on the game so
    Steam launches carry it.
 
+</details>
+
 ## Memory
+
+<details>
+<summary>Memory use on an 8 GB Mac</summary>
 
 Measured with Town of Us: Mira at the Among Us menu on an 8 GB Mac:
 
@@ -156,13 +195,12 @@ The mod's .NET runtime runs in conserve-memory mode (on by default, under **Redu
 in a game's mod settings). BetterWhisky never pauses or closes Wine or Steam processes to save
 memory: it saves little and makes games crash.
 
-## Requirements
-
-- Apple Silicon Mac, macOS Sequoia 15.0 or later
-- Rosetta 2 (installed during first-run setup)
-- About 1.5 GB for the Wine engine, plus your bottles and games
+</details>
 
 ## Building
+
+<details>
+<summary>Build it yourself with Xcode</summary>
 
 To build BetterWhisky yourself instead of downloading it, use Xcode:
 
@@ -177,6 +215,8 @@ On first launch it downloads the Wine runtime (about 480 MB). BetterWhisky uses 
 (`com.thejaysmith.BetterWhisky`), so it runs beside Whisky without sharing bottles; use
 **File → Import Bottle** to bring one over.
 
+</details>
+
 ## Known issues
 
 - **Telemetry** is off unless you opt in during setup; if you do, events go to the upstream
@@ -188,12 +228,17 @@ On first launch it downloads the Wine runtime (about 480 MB). BetterWhisky uses 
 
 ## Everything else from Whisky
 
+<details>
+<summary>Everything kept from frankea/Whisky</summary>
+
 BetterWhisky keeps all of frankea/Whisky: the Wine 11.19 engine built from CrossOver's sources,
 DXMT and DXVK graphics, Game Porting Toolkit support, the game library, launcher compatibility
 (Steam, Epic, EA App, Rockstar, Battle.net), the `whisky` command line tool, controller options
 and stability diagnostics. Its guides still apply:
 [Steam](docs/SteamCompatibility.md), [launchers](docs/LauncherTroubleshooting.md),
 [stability](docs/StabilityTroubleshooting.md), [runtime dependencies](docs/DEPENDENCIES.md).
+
+</details>
 
 ## Credits
 
@@ -209,18 +254,5 @@ by [Isaac Marovitz](https://github.com/IsaacMarovitz). It also relies on:
   [The Other Roles](https://github.com/TheOtherRolesAU/TheOtherRoles) by TheOtherRolesAU
 - [CrossOver](https://www.codeweavers.com/crossover) by CodeWeavers and WineHQ, and D3DMetal by Apple
 
-<table>
-  <tr>
-    <td>
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="./images/cw-dark.png">
-          <img src="./images/cw-light.png" width="500">
-        </picture>
-    </td>
-    <td>
-        Whisky doesn't exist without CrossOver. If you want a fully-supported commercial Wine experience on macOS, check out <a href="https://www.codeweavers.com/crossover">CrossOver</a> from CodeWeavers.
-    </td>
-  </tr>
-</table>
 
 Licensed under the [GNU General Public License v3](LICENSE).
