@@ -58,6 +58,53 @@ public enum MetalSharpEngine {
     }
     public static var toolWineName: String { Rosetta2.isBlocked ? "wine" : "wine64" }
 
+    /// The front of winetricks' `PATH`: ``toolBinFolder``, and in the
+    /// Rosetta-free build a stand-in `lipo` before it.
+    ///
+    /// winetricks asks `lipo` which architecture `wine` is. `lipo` is one of
+    /// Apple's developer tools: on a Mac without them it only asks to install
+    /// them and answers nothing, so winetricks picks a `wine64` this engine
+    /// doesn't have and stops before it downloads anything.
+    public static var toolPathPrefix: String {
+        let bin = toolBinFolder.path(percentEncoded: false)
+        guard Rosetta2.isBlocked, let shims = try? lipoShimFolder() else { return bin }
+        return "\(shims.path(percentEncoded: false)):\(bin)"
+    }
+
+    /// Environment winetricks needs on top of `WINE`: the 64-bit Wine is
+    /// plain `wine` here.
+    public static var toolEnvironment: [String: String] {
+        Rosetta2.isBlocked ? ["WINE64": "wine"] : [:]
+    }
+
+    static let lipoShim = """
+        #!/bin/sh
+        # BetterWhisky Rosetta-Free: stand-in for lipo, which needs Apple's
+        # developer tools. winetricks only runs `lipo -archs FILE`.
+        [ "$1" = "-archs" ] && [ -n "$2" ] || exit 1
+        case "$(/usr/bin/file -b "$2")" in
+            *arm64*) echo arm64 ;;
+            *x86_64*) echo x86_64 ;;
+            *i386*) echo i386 ;;
+            *) exit 1 ;;
+        esac
+
+        """
+
+    static func lipoShimFolder() throws -> URL {
+        let folder = URL.applicationSupportDirectory
+            .appending(path: "com.thejaysmith.BetterWhisky/RosettaFreeTools")
+        let lipo = folder.appending(path: "lipo")
+        if (try? String(contentsOf: lipo, encoding: .utf8)) != lipoShim {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try lipoShim.write(to: lipo, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes(
+                [.posixPermissions: 0o755], ofItemAtPath: lipo.path(percentEncoded: false)
+            )
+        }
+        return folder
+    }
+
     public static var isInstalled: Bool {
         FileManager.default.isExecutableFile(atPath: wineURL.path(percentEncoded: false))
     }

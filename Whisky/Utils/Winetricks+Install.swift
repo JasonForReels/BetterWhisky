@@ -114,13 +114,15 @@ extension Winetricks {
             "WINEPREFIX": bottleURL.path(percentEncoded: false),
             "WINE": MetalSharpEngine.toolWineName,
             "PATH": [
-                MetalSharpEngine.toolBinFolder.path(percentEncoded: false),
+                MetalSharpEngine.toolPathPrefix,
                 resourcesURL.path(percentEncoded: false),
                 "/usr/bin",
                 "/bin"
             ].joined(separator: ":"),
             "HOME": NSHomeDirectory()
-        ].merging(syncEnvironment) { current, _ in current }
+        ]
+        .merging(MetalSharpEngine.toolEnvironment) { current, _ in current }
+        .merging(syncEnvironment) { current, _ in current }
         return process
     }
 

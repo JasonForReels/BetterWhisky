@@ -50,13 +50,13 @@ extension Winetricks {
             "WINEPREFIX": bottleURL.path(percentEncoded: false),
             "WINE": MetalSharpEngine.toolWineName,
             "PATH": [
-                MetalSharpEngine.toolBinFolder.path(percentEncoded: false),
+                MetalSharpEngine.toolPathPrefix,
                 resourcesURL.path(percentEncoded: false),
                 "/usr/bin",
                 "/bin"
             ].joined(separator: ":"),
             "HOME": NSHomeDirectory()
-        ]
+        ].merging(MetalSharpEngine.toolEnvironment) { current, _ in current }
 
         let stdout = Pipe()
         process.standardOutput = stdout
