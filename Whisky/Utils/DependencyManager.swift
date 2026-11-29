@@ -61,8 +61,9 @@ enum DependencyManager {
 
         return definitions.map { definition in
             let requiredVerbs = definition.winetricksVerbs
-            let installed = requiredVerbs.filter { installedVerbs.contains($0) }
-            let missing = requiredVerbs.filter { !installedVerbs.contains($0) }
+            let isInstalled = { installedVerbs.contains($0) || MetalSharpEngine.isBuiltInRuntimeVerb($0) }
+            let installed = requiredVerbs.filter(isInstalled)
+            let missing = requiredVerbs.filter { !isInstalled($0) }
 
             var installStatus: DependencyInstallStatus = if missing.isEmpty {
                 .installed

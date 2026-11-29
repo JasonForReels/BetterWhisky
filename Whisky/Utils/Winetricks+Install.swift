@@ -58,6 +58,13 @@ extension Winetricks {
         timeout: TimeInterval = 600
     ) -> AsyncStream<WinetricksInstallProgress> {
         AsyncStream { continuation in
+            // The Rosetta-free engine has this runtime built in; installing it breaks the bottle.
+            if MetalSharpEngine.isBuiltInRuntimeVerb(verb) {
+                continuation.yield(.output("\(verb) is built into MetalSharp Wine; nothing to install."))
+                continuation.yield(.completed(exitCode: 0))
+                continuation.finish()
+                return
+            }
             let task = Task {
                 await executeVerbInstall(verb, for: bottle, timeout: timeout, continuation: continuation)
             }
@@ -153,7 +160,6 @@ extension Winetricks {
         continuation: AsyncStream<WinetricksInstallProgress>.Continuation
     ) async {
         continuation.yield(.preparing)
-
         let bottleURL = await MainActor.run { bottle.url }
 
         guard let resourcesURL = Bundle.main.url(

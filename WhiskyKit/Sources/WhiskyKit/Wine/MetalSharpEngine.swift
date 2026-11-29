@@ -77,6 +77,19 @@ public enum MetalSharpEngine {
         Rosetta2.isBlocked ? ["WINE64": "wine"] : [:]
     }
 
+    /// Whether a winetricks verb only installs Microsoft's Visual C++ or
+    /// universal C runtime. This engine has those runtimes built in, as
+    /// native arm64 for its own programs and x86 for games. The verbs copy
+    /// Microsoft's x86 files over them and make every program prefer those,
+    /// which stops Wine's own arm64 programs (`start.exe` among them)
+    /// starting at all, so the Rosetta-free build never runs them and counts
+    /// them as installed.
+    public static func isBuiltInRuntimeVerb(_ verb: String) -> Bool {
+        guard Rosetta2.isBlocked else { return false }
+        let name = verb.lowercased()
+        return ["vcrun", "ucrtbase", "msvcp", "vcredist"].contains { name.hasPrefix($0) }
+    }
+
     static let lipoShim = """
         #!/bin/sh
         # BetterWhisky Rosetta-Free: stand-in for lipo, which needs Apple's

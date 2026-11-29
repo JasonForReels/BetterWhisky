@@ -216,7 +216,9 @@ public enum GameConfigApplicator {
         guard let requiredVerbs = variant.winetricksVerbs else {
             return []
         }
-        return requiredVerbs.filter { !installedVerbs.contains($0) }
+        return requiredVerbs.filter {
+            !installedVerbs.contains($0) && !MetalSharpEngine.isBuiltInRuntimeVerb($0)
+        }
     }
 
     // MARK: - Preview Changes
