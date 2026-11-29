@@ -302,6 +302,36 @@ public enum MetalSharpEngine {
         return env
     }
 
+    /// Lets the BepInEx loader (`winhttp.dll`) of each mod Steam can start load.
+    ///
+    /// Steam starts a mod through `C:\BetterWhisky\launch-<app>.bat`, so the
+    /// mod never gets a launch environment of its own, and the normal build's
+    /// per-program registry overrides are skipped on this engine. This writes
+    /// the one override a mod needs into the registry, for the mod's
+    /// executable name. A game folder without the loader falls back to Wine's.
+    @MainActor
+    static func allowModLoaders(bottle: Bottle) async {
+        let folder = SteamModLauncher.folder(bottle.url)
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))) ?? []
+        for name in names where name.hasPrefix("target-") && name.hasSuffix(".txt") {
+            guard let appId = Int(name.dropFirst("target-".count).dropLast(".txt".count)),
+                  let target = SteamModLauncher.selected(appId: appId, bottleURL: bottle.url),
+                  isModded(target) else { continue }
+            let exe = target.lastPathComponent
+            let marker = bottle.url.appending(path: ".metalsharp-loader-\(exe)")
+            guard !FileManager.default.fileExists(atPath: marker.path(percentEncoded: false)) else { continue }
+            do {
+                try await Wine.addRegistryKey(
+                    bottle: bottle, key: #"HKCU\Software\Wine\AppDefaults\\#(exe)\DllOverrides"#,
+                    name: "winhttp", data: "native,builtin", type: .string
+                )
+                try Data().write(to: marker)
+            } catch {
+                continue
+            }
+        }
+    }
+
     /// Prepares a bottle and returns what its launch runs.
     @MainActor
     static func prepareLaunch(
@@ -310,6 +340,9 @@ public enum MetalSharpEngine {
         guard isInstalled else { throw MetalSharpError.notInstalled }
         try await Wine.prepareBottlePrefix(bottle: bottle)
         await Wine.syncAudioRegistry(bottle: bottle)
+        if url.lastPathComponent.lowercased() == "steam.exe" {
+            await allowModLoaders(bottle: bottle)
+        }
         return Wine.PreparedLaunch(
             environment: launchEnvironment(for: url, bottle: bottle, environment: environment),
             arguments: ["start", "/unix", url.path(percentEncoded: false)] + args
@@ -332,49 +365,5 @@ enum MetalSharpError: LocalizedError {
         case .unpack: "MetalSharp Wine couldn't be unpacked into Applications."
         case .signature: "The MetalSharp Wine download isn't signed by MetalSharp, so it wasn't installed."
         }
-    }
-}
-
-/// A small window with the download's progress bar.
-@MainActor
-private final class InstallProgressWindow {
-    private let panel: NSPanel
-    private let bar = NSProgressIndicator()
-    private var observation: NSKeyValueObservation?
-
-    init() {
-        panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 360, height: 90),
-            styleMask: [.titled], backing: .buffered, defer: false
-        )
-        panel.title = "Installing MetalSharp Wine"
-        let label = NSTextField(labelWithString: "Downloading and checking MetalSharp Wine…")
-        label.frame = NSRect(x: 20, y: 52, width: 320, height: 18)
-        bar.frame = NSRect(x: 20, y: 22, width: 320, height: 20)
-        bar.isIndeterminate = false
-        bar.minValue = 0
-        bar.maxValue = 1
-        panel.contentView?.addSubview(label)
-        panel.contentView?.addSubview(bar)
-        panel.center()
-        panel.makeKeyAndOrderFront(nil)
-    }
-
-    func track(_ progress: Progress) {
-        observation = progress.observe(\.fractionCompleted) { [weak self] progress, _ in
-            let value = progress.fractionCompleted
-            Task { @MainActor in self?.bar.doubleValue = value }
-        }
-    }
-
-    func close() {
-        observation = nil
-        panel.close()
-    }
-}
-
-struct ForeignPrefixError: LocalizedError {
-    var errorDescription: String? {
-        "This bottle was made with the Intel runtime. It was left unchanged: create a new bottle."
     }
 }
