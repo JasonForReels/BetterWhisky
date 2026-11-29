@@ -112,9 +112,9 @@ extension Winetricks {
         process.arguments = WinetricksInstallArguments.arguments(verb: verb, winetricksPath: winetricksPath)
         process.environment = [
             "WINEPREFIX": bottleURL.path(percentEncoded: false),
-            "WINE": "wine64",
+            "WINE": MetalSharpEngine.toolWineName,
             "PATH": [
-                WhiskyWineInstaller.binFolder.path(percentEncoded: false),
+                MetalSharpEngine.toolBinFolder.path(percentEncoded: false),
                 resourcesURL.path(percentEncoded: false),
                 "/usr/bin",
                 "/bin"

@@ -51,6 +51,13 @@ public enum MetalSharpEngine {
     /// MetalSharp's Developer ID team, which signs and notarizes the app.
     static let teamID = "TQK8H7V7RP"
 
+    /// The folder and name of the `wine` command tools such as winetricks
+    /// run: this engine's in the Rosetta-free build, else the Intel runtime's.
+    public static var toolBinFolder: URL {
+        Rosetta2.isBlocked ? wineURL.deletingLastPathComponent() : WhiskyWineInstaller.binFolder
+    }
+    public static var toolWineName: String { Rosetta2.isBlocked ? "wine" : "wine64" }
+
     public static var isInstalled: Bool {
         FileManager.default.isExecutableFile(atPath: wineURL.path(percentEncoded: false))
     }

@@ -866,7 +866,7 @@ public class Wine {
     @MainActor
     public static func generateTerminalEnvironmentCommand(bottle: Bottle) -> String {
         generateTerminalEnvironmentCommand(
-            binFolder: WhiskyWineInstaller.binFolder,
+            binFolder: MetalSharpEngine.toolBinFolder,
             environment: constructWineEnvironment(for: bottle)
         )
     }
