@@ -16,8 +16,6 @@
 //  If not, see https://www.gnu.org/licenses/.
 //
 
-// swiftlint:disable file_length
-
 import AppKit
 import Combine
 import Foundation
@@ -282,10 +280,6 @@ extension LibraryModel {
             }
             launchProgram(at: program.url, in: bottle)
         case let .steam(appID):
-            if Rosetta2.isBlocked {
-                launchInMacSteam(appID: appID, modFolder: row.item.mod?.modFolder)
-                return
-            }
             let games = SteamLibrary.enumerate(bottleURL: bottle.url)
             guard let game = games.first(where: { $0.appId == appID }) else {
                 launchError = String(localized: "library.launch.steamGameMissing")
@@ -322,29 +316,6 @@ extension LibraryModel {
                     launchError = error.localizedDescription
                 }
             }
-        }
-    }
-
-    /// The Rosetta-free build's Steam launch: Mac Steam, set up by Hadron,
-    /// runs the game. Windows Steam in a bottle needs the Intel runtime.
-    private func launchInMacSteam(appID: Int, modFolder: URL?) {
-        if let modFolder {
-            // Mods stall on Hadron, so Steam's launch option runs them on Mach9.
-            do {
-                try Mach9Engine.launchMod(in: modFolder, appID: appID)
-            } catch {
-                launchError = error.localizedDescription
-            }
-            return
-        }
-        let manifest = URL.applicationSupportDirectory
-            .appending(path: "Steam/steamapps/appmanifest_\(appID).acf")
-        guard FileManager.default.fileExists(atPath: manifest.path(percentEncoded: false)),
-              let url = URL(string: "steam://rungameid/\(appID)"),
-              NSWorkspace.shared.open(url)
-        else {
-            launchError = "Install this game in Steam for Mac first, with Hadron set up."
-            return
         }
     }
 

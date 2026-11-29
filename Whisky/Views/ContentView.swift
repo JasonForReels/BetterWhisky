@@ -262,8 +262,8 @@ struct ContentView: View {
                !WhiskyWineInstaller.isWhiskyWineInstalled() || !Rosetta2.isRosettaInstalled {
                 showSetup = true
             }
-            if Rosetta2.isBlocked, !Mach9Engine.isSetUp {
-                offerRosettaFreeSetup()
+            if Rosetta2.isBlocked, MetalSharpEngine.needsInstall {
+                MetalSharpEngine.offerInstall()
             }
             // Settings' "Automatically check for WhiskyWine updates" gates only
             // this launch-time check.
@@ -296,22 +296,6 @@ struct ContentView: View {
                 }
             }
         }
-    }
-}
-
-@MainActor
-private func offerRosettaFreeSetup() {
-    let alert = NSAlert()
-    alert.messageText = "Set up Rosetta-free Among Us?"
-    alert.informativeText = "BetterWhisky opens Terminal and installs what's needed. You sign in to Steam "
-        + "yourself. This is experimental."
-    alert.addButton(withTitle: "Set Up")
-    alert.addButton(withTitle: "Not Now")
-    guard alert.runModal() == .alertFirstButtonReturn else { return }
-    do {
-        try Mach9Engine.openSetup()
-    } catch {
-        NSAlert(error: error).runModal()
     }
 }
 

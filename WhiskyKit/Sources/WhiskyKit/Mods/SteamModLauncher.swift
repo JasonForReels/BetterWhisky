@@ -193,7 +193,7 @@ public enum SteamModLauncher {
     /// over in seconds. Does nothing where Steam is already running.
     @MainActor
     public static func warmUp(bottles: [Bottle]) async {
-        guard !Rosetta2.isBlocked, !(await isSteamRunning()) else { return }
+        guard !(await isSteamRunning()) else { return }
         for bottle in bottles {
             guard let steam = SteamLibrary.detectInstall(bottleURL: bottle.url),
                   !SteamLibrary.enumerate(bottleURL: bottle.url).isEmpty else { continue }

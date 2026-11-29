@@ -15,12 +15,25 @@ xcodebuild -project Whisky.xcodeproj -scheme Whisky -configuration Release \
 
 app="$derived/Build/Products/Release/BetterWhisky.app"
 [ -d "$app" ] || { echo "App not found: $app"; ls "$(dirname "$app")"; exit 1; }
+# MetalSharp Wine goes inside the app, so nothing is downloaded on first open.
+# Its own signature (MetalSharp's Developer ID, with the inner loader's
+# provisioning profile) is kept; only the outer app is re-signed around it.
+MSW_VERSION=11.0
+MSW_SHA=5e826677c423d95484dc03174d68581cba36dac8cfa79ec9f4234503476752b5
+msw_zip="${MSW_ZIP:-$out/MetalSharp-Wine-$MSW_VERSION-arm64.zip}"
+echo "==> Adding MetalSharp Wine $MSW_VERSION"
+[ -f "$msw_zip" ] || curl --fail --location --progress-bar -o "$msw_zip" \
+    "https://github.com/metalsharp/MetalSharp-Wine/releases/download/v$MSW_VERSION/MetalSharp-Wine-$MSW_VERSION-arm64.zip"
+[ "$(shasum -a 256 "$msw_zip" | cut -d' ' -f1)" = "$MSW_SHA" ] || { echo "MetalSharp Wine zip checksum mismatch"; exit 1; }
+rm -rf "$app/Contents/Resources/MetalSharp-Wine.app"
+ditto -x -k "$msw_zip" "$app/Contents/Resources"
+codesign --verify --deep --strict \
+    -R='anchor apple generic and certificate leaf[subject.OU] = "TQK8H7V7RP"' "$app/Contents/Resources/MetalSharp-Wine.app"
+codesign --force --sign - "$app"
+
 echo "==> Checking the app"
 codesign --verify --deep --strict "$app"
 [ "$(/usr/libexec/PlistBuddy -c 'Print :BWBlockRosetta' "$app/Contents/Info.plist")" = YES ]
-for file in setup.command mach9-steam-wrap.sh launch-option.pl; do
-    find "$app" -path "*RosettaFree/$file" | grep . 
-done
 
 echo "==> Checking that the app starts (a test copy opens for a few seconds)"
 "$app/Contents/MacOS/BetterWhisky" > "$out/launch.log" 2>&1 &

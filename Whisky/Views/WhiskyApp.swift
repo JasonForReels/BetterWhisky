@@ -213,12 +213,8 @@ struct WhiskyApp: App {
             CommandGroup(after: .appInfo) {
                 SparkleView(updater: updaterController.updater)
                 if Rosetta2.isBlocked {
-                    Button("Set Up Rosetta-Free…") {
-                        do {
-                            try Mach9Engine.openSetup()
-                        } catch {
-                            NSAlert(error: error).runModal()
-                        }
+                    Button("Install MetalSharp Wine…") {
+                        MetalSharpEngine.offerInstall()
                     }
                 }
             }

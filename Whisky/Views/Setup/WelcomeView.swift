@@ -74,7 +74,7 @@ struct WelcomeView: View {
                     isInstalled: $whiskyWineInstalled,
                     shouldCheckInstallStatus: $shouldCheckInstallStatus,
                     showUninstall: !Rosetta2.isBlocked,
-                    name: Rosetta2.isBlocked ? "Mach9" : "WhiskyWine"
+                    name: Rosetta2.isBlocked ? "MetalSharp Wine" : "WhiskyWine"
                 )
             }
             .formStyle(.grouped)

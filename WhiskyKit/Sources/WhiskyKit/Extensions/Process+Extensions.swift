@@ -59,7 +59,7 @@ public extension Process {
             throw RosettaBlockedError(program: executableURL.lastPathComponent)
         }
         if Rosetta2.isBlocked, let executableURL {
-            try Mach9Engine.claimPrefix(for: executableURL, environment: environment)
+            try MetalSharpEngine.claimPrefix(for: executableURL, environment: environment)
         }
         let (stream, continuation) = AsyncStream.makeStream(of: ProcessOutput.self)
         let reader = ProcessOutputReader(

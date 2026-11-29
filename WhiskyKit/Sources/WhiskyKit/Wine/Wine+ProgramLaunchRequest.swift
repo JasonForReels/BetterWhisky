@@ -62,9 +62,13 @@ extension Wine {
         onOutput: (@MainActor (ProcessOutput) -> Void)?
     ) async throws -> ProgramRunResult {
         if Rosetta2.isBlocked {
-            return try await Mach9Engine.run(
-                at: url, args: request.args, prefix: bottle.url, onOutput: onOutput
-            )
+            return try await runProgram(
+                at: url, bottle: bottle, programSettings: request.programSettings, onOutput: onOutput
+            ) {
+                try await MetalSharpEngine.prepareLaunch(
+                    at: url, args: request.args, bottle: bottle, environment: request.environment
+                )
+            }
         }
         return try await runProgram(
             at: url, bottle: bottle, programSettings: request.programSettings, onOutput: onOutput
