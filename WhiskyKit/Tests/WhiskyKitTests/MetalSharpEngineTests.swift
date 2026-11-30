@@ -33,4 +33,18 @@ final class MetalSharpEngineTests: XCTestCase {
         XCTAssertEqual(MetalSharpEngine.graphicsLane(for: .recommended), "dxmt")
         XCTAssertEqual(MetalSharpEngine.graphicsLane(for: .d3dMetal), "dxmt")
     }
+
+    func testModdedGamesGetTheModRuntime() {
+        let base = ["WINEESYNC": "1", "WINEPREFIX": "/b"]
+        let modded = MetalSharpEngine.withModRuntime(base, modded: true)
+        XCTAssertNil(modded["WINEESYNC"])
+        XCTAssertEqual(modded["FEX_TSOENABLED"], "1")
+        XCTAssertEqual(modded["WINEMSYNC"], "0")
+        XCTAssertEqual(modded["WINEPREFIX"], "/b")
+
+        let plain = MetalSharpEngine.withModRuntime(base, modded: false)
+        XCTAssertNil(plain["WINEESYNC"])
+        XCTAssertNil(plain["FEX_TSOENABLED"])
+        XCTAssertNil(plain["WINEMSYNC"])
+    }
 }

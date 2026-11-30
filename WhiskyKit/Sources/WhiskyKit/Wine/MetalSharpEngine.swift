@@ -299,7 +299,7 @@ public enum MetalSharpEngine {
         if env["GRAPHICS_BACKEND"] == nil {
             env["GRAPHICS_BACKEND"] = graphicsLane(for: bottle.settings.graphicsBackend)
         }
-        return env
+        return withModRuntime(env, modded: isModded(url))
     }
 
     /// Lets the BepInEx loader (`winhttp.dll`) of each mod Steam can start load.

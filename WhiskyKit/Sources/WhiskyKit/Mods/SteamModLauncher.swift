@@ -87,12 +87,14 @@ public enum SteamModLauncher {
     static func writeScript(appId: Int, bottleURL: URL) throws {
         try FileManager.default.createDirectory(at: folder(bottleURL), withIntermediateDirectories: true)
         let target = #"C:\BetterWhisky\target-\#(appId).txt"#
-        let script = [
+        let head = [
             "@echo off",
             "setlocal",
             // Modded copies run their mods on .NET: keep its heap smaller. A
             // plain game doesn't run .NET, so this changes nothing for it.
-            reduceMemory ? #"if exist "\#(target)" set "DOTNET_GCConserveMemory=7""# : "rem memory: default",
+            reduceMemory ? #"if exist "\#(target)" set "DOTNET_GCConserveMemory=7""# : "rem memory: default"
+        ] + MetalSharpEngine.modRuntimeScriptLines(onlyIf: target)
+        let script = (head + [
             #"set "TARGET=""#,
             #"if exist "\#(target)" set /p TARGET=<"\#(target)""#,
             "if defined TARGET (",
@@ -101,7 +103,7 @@ public enum SteamModLauncher {
             ") else (",
             "  %*",
             ")"
-        ].joined(separator: "\r\n") + "\r\n"
+        ]).joined(separator: "\r\n") + "\r\n"
         try Data(script.utf8).write(to: scriptURL(bottleURL, appId: appId), options: .atomic)
     }
 
