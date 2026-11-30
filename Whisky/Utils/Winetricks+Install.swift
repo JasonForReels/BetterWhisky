@@ -66,6 +66,14 @@ extension Winetricks {
                 return
             }
             let task = Task {
+                // winetricks runs the engine's wine in the bottle: never another runtime's.
+                do {
+                    try MetalSharpEngine.claimBottle(at: await MainActor.run { bottle.url })
+                } catch {
+                    continuation.yield(.failed(error.localizedDescription))
+                    continuation.finish()
+                    return
+                }
                 await executeVerbInstall(verb, for: bottle, timeout: timeout, continuation: continuation)
             }
             // A consumer that stops iterating (the install sheet's Cancel)

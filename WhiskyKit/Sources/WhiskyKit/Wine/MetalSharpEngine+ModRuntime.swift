@@ -49,6 +49,14 @@ extension MetalSharpEngine {
         return env
     }
 
+    /// The guard for launches that don't go through `runStream`, such as
+    /// winetricks: throws for a bottle another runtime made. Does nothing
+    /// outside the Rosetta-free build.
+    public static func claimBottle(at prefix: URL) throws {
+        guard Rosetta2.isBlocked else { return }
+        try claim(prefix)
+    }
+
     /// Whether `executable` is one of this engine's own programs, compared by
     /// resolved path so `..`, links or another URL base can't slip past the
     /// guard that keeps the engine off main-build bottles.

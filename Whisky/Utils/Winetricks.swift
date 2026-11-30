@@ -136,6 +136,7 @@ class Winetricks {
     /// syntax; the script is tracked for cleanup like the bottle terminal's.
     @MainActor
     private static func writeTerminalScript(command: String, bottle: Bottle, resourcesURL: URL) throws -> URL {
+        try MetalSharpEngine.claimBottle(at: bottle.url)
         let winetricksPath = resourcesURL.appending(path: "winetricks").path(percentEncoded: false)
         let pathValue = "\(MetalSharpEngine.toolPathPrefix):\(resourcesURL.path(percentEncoded: false))"
         let scriptContent = [

@@ -34,6 +34,8 @@ extension Winetricks {
     static func listInstalledVerbs(for bottle: Bottle) async -> Set<String>? {
         let bottleURL = await MainActor.run { bottle.url }
         logger.debug("Running winetricks list-installed for bottle at \(bottleURL.path)")
+        // winetricks runs the engine's wine in the bottle: refuse another runtime's.
+        guard (try? MetalSharpEngine.claimBottle(at: bottleURL)) != nil else { return nil }
 
         guard let resourcesURL = Bundle.main.url(forResource: "cabextract", withExtension: nil)?
             .deletingLastPathComponent()

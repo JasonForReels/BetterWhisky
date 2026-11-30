@@ -75,6 +75,39 @@ final class MetalSharpEngineTests: XCTestCase {
         XCTAssertFalse(MetalSharpEngine.hasArm64System(URL(filePath: "/nonexistent")))
     }
 
+    func testOnlyNewAndOwnBottlesAreClaimed() throws {
+        func bottle(machine: [UInt8]?) throws -> URL {
+            let root = FileManager.default.temporaryDirectory.appending(path: "Claim-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            guard let machine else { return root }
+            let dir = root.appending(path: "drive_c/windows/system32")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            var header = [UInt8](repeating: 0, count: 0x100)
+            header[0x3C] = 0x80
+            header.replaceSubrange(0x80..<0x86, with: [0x50, 0x45, 0, 0] + machine)
+            try Data(header).write(to: dir.appending(path: "ntdll.dll"))
+            try Data("WINE REGISTRY Version 2\n".utf8).write(to: root.appending(path: "system.reg"))
+            return root
+        }
+        let fresh = try bottle(machine: nil)
+        let own = try bottle(machine: [0x64, 0xAA])
+        let intel = try bottle(machine: [0x64, 0x86])
+        defer { [fresh, own, intel].forEach { try? FileManager.default.removeItem(at: $0) } }
+        let marker = MetalSharpEngine.prefixMarker
+
+        XCTAssertNoThrow(try MetalSharpEngine.claim(fresh))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: fresh.appending(path: marker).path))
+        XCTAssertNoThrow(try MetalSharpEngine.claim(own))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: own.appending(path: marker).path))
+        XCTAssertThrowsError(try MetalSharpEngine.claim(intel))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: intel.appending(path: marker).path))
+
+        // A shell running winetricks is guarded like the engine's own wine.
+        XCTAssertThrowsError(try MetalSharpEngine.claimPrefix(
+            for: URL(filePath: "/usr/bin/env"), environment: ["WINEPREFIX": intel.path]
+        ))
+    }
+
     func testModdedGamesGetTheModRuntime() {
         let base = ["WINEESYNC": "1", "WINEPREFIX": "/b"]
         let modded = MetalSharpEngine.withModRuntime(base, modded: true)
