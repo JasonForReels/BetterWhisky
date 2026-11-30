@@ -49,6 +49,16 @@ extension MetalSharpEngine {
         return env
     }
 
+    /// Whether `executable` is one of this engine's own programs, compared by
+    /// resolved path so `..`, links or another URL base can't slip past the
+    /// guard that keeps the engine off main-build bottles.
+    static func isEngineProgram(_ executable: URL, engine: URL = app) -> Bool {
+        let root = engine.resolvingSymlinksInPath().standardizedFileURL.path(percentEncoded: false)
+        let path = executable.resolvingSymlinksInPath().standardizedFileURL.path(percentEncoded: false)
+        let folder = root.hasSuffix("/") ? root : root + "/"
+        return path.hasPrefix(folder)
+    }
+
     /// `set` lines for Steam's launch script, so a mod Steam starts gets the
     /// same settings as one BetterWhisky starts itself.
     public static func modRuntimeScriptLines(onlyIf condition: String) -> [String] {

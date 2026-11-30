@@ -233,8 +233,9 @@ public enum MetalSharpEngine {
     /// prefix another runtime made, in place, which can break it for that
     /// runtime, so only new prefixes and this engine's own are opened.
     static func claimPrefix(for executable: URL, environment: [String: String]?) throws {
-        guard executable == wineURL || executable == wineserverURL,
-              let path = environment?["WINEPREFIX"] else { return }
+        // Any program of this engine, however its URL is spelled: an exact
+        // URL match let a Steam start through onto a main-build bottle.
+        guard isEngineProgram(executable), let path = environment?["WINEPREFIX"] else { return }
         let prefix = URL(filePath: path)
         let exists = { (name: String) in
             FileManager.default.fileExists(atPath: prefix.appending(path: name).path(percentEncoded: false))

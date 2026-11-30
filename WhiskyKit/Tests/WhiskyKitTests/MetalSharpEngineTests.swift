@@ -34,6 +34,25 @@ final class MetalSharpEngineTests: XCTestCase {
         XCTAssertEqual(MetalSharpEngine.graphicsLane(for: .d3dMetal), "dxmt")
     }
 
+    func testEngineProgramsAreFoundHoweverSpelled() {
+        let engine = URL(filePath: "/Applications/X.app/Contents/Resources/MetalSharp-Wine.app")
+        let spellings = [
+            "/Applications/X.app/Contents/Resources/MetalSharp-Wine.app/Contents/MacOS/wine",
+            "/Applications/X.app/Contents/Resources/MetalSharp-Wine.app/Contents/lib/wine/../../bin/wineserver",
+            "/Applications/X.app/Contents/Resources/./MetalSharp-Wine.app/Contents/bin/wine"
+        ]
+        for path in spellings {
+            XCTAssertTrue(MetalSharpEngine.isEngineProgram(URL(filePath: path), engine: engine), path)
+        }
+        let others = [
+            "/Users/u/Library/Application Support/com.thejaysmith.BetterWhisky/Libraries/Wine/bin/wine64",
+            "/Applications/X.app/Contents/Resources/MetalSharp-Wine.appx/wine"
+        ]
+        for path in others {
+            XCTAssertFalse(MetalSharpEngine.isEngineProgram(URL(filePath: path), engine: engine), path)
+        }
+    }
+
     func testModdedGamesGetTheModRuntime() {
         let base = ["WINEESYNC": "1", "WINEPREFIX": "/b"]
         let modded = MetalSharpEngine.withModRuntime(base, modded: true)
