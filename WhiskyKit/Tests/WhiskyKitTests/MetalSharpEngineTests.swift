@@ -58,10 +58,10 @@ final class MetalSharpEngineTests: XCTestCase {
             let root = FileManager.default.temporaryDirectory.appending(path: "PE-\(UUID().uuidString)")
             let dir = root.appending(path: "drive_c/windows/system32")
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-            var pe = [UInt8](repeating: 0, count: 0x100)
-            pe[0] = 0x4D; pe[1] = 0x5A; pe[0x3C] = 0x80
-            pe.replaceSubrange(0x80..<0x86, with: [0x50, 0x45, 0, 0] + machine)
-            try Data(pe).write(to: dir.appending(path: "ntdll.dll"))
+            var header = [UInt8](repeating: 0, count: 0x100)
+            header[0] = 0x4D; header[1] = 0x5A; header[0x3C] = 0x80
+            header.replaceSubrange(0x80..<0x86, with: [0x50, 0x45, 0, 0] + machine)
+            try Data(header).write(to: dir.appending(path: "ntdll.dll"))
             return root
         }
         let arm = try prefix(machine: [0x64, 0xAA])
