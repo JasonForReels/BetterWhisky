@@ -241,7 +241,10 @@ public enum MetalSharpEngine {
             FileManager.default.fileExists(atPath: prefix.appending(path: name).path(percentEncoded: false))
         }
         if exists(prefixMarker) { return }
-        guard !exists("system.reg"), !exists("drive_c") else { throw ForeignPrefixError() }
+        // A bottle this engine made before the marker was written has ARM64
+        // system files; a main-build bottle has x86-64 ones and is refused.
+        let made = exists("system.reg") || exists("drive_c")
+        guard !made || hasArm64System(prefix) else { throw ForeignPrefixError() }
         try FileManager.default.createDirectory(at: prefix, withIntermediateDirectories: true)
         try Data().write(to: prefix.appending(path: prefixMarker))
     }

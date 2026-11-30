@@ -59,6 +59,19 @@ extension MetalSharpEngine {
         return path.hasPrefix(folder)
     }
 
+    /// Whether the prefix's `system32\ntdll.dll` is an ARM64 PE (machine
+    /// 0xAA64), as in this engine's prefixes; the main build's are x86-64.
+    static func hasArm64System(_ prefix: URL) -> Bool {
+        let ntdll = prefix.appending(path: "drive_c/windows/system32/ntdll.dll")
+        guard let handle = try? FileHandle(forReadingFrom: ntdll) else { return false }
+        defer { try? handle.close() }
+        guard let head = try? handle.read(upToCount: 4096), head.count >= 0x40 else { return false }
+        let peOffset = head[0x3C..<0x40].enumerated().reduce(0) { $0 | Int($1.element) << (8 * $1.offset) }
+        guard peOffset + 6 <= head.count,
+              head[peOffset..<peOffset + 4].elementsEqual([0x50, 0x45, 0, 0]) else { return false }
+        return head[peOffset + 4] == 0x64 && head[peOffset + 5] == 0xAA
+    }
+
     /// `set` lines for Steam's launch script, so a mod Steam starts gets the
     /// same settings as one BetterWhisky starts itself.
     public static func modRuntimeScriptLines(onlyIf condition: String) -> [String] {

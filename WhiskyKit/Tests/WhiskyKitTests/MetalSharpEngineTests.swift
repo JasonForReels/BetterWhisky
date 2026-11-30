@@ -53,6 +53,28 @@ final class MetalSharpEngineTests: XCTestCase {
         }
     }
 
+    func testArm64SystemTellsOurBottlesFromMainOnes() throws {
+        func prefix(machine: [UInt8]) throws -> URL {
+            let root = FileManager.default.temporaryDirectory.appending(path: "PE-\(UUID().uuidString)")
+            let dir = root.appending(path: "drive_c/windows/system32")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            var pe = [UInt8](repeating: 0, count: 0x100)
+            pe[0] = 0x4D; pe[1] = 0x5A; pe[0x3C] = 0x80
+            pe.replaceSubrange(0x80..<0x86, with: [0x50, 0x45, 0, 0] + machine)
+            try Data(pe).write(to: dir.appending(path: "ntdll.dll"))
+            return root
+        }
+        let arm = try prefix(machine: [0x64, 0xAA])
+        let intel = try prefix(machine: [0x64, 0x86])
+        defer {
+            try? FileManager.default.removeItem(at: arm)
+            try? FileManager.default.removeItem(at: intel)
+        }
+        XCTAssertTrue(MetalSharpEngine.hasArm64System(arm))
+        XCTAssertFalse(MetalSharpEngine.hasArm64System(intel))
+        XCTAssertFalse(MetalSharpEngine.hasArm64System(URL(filePath: "/nonexistent")))
+    }
+
     func testModdedGamesGetTheModRuntime() {
         let base = ["WINEESYNC": "1", "WINEPREFIX": "/b"]
         let modded = MetalSharpEngine.withModRuntime(base, modded: true)
