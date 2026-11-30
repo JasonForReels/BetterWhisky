@@ -16,6 +16,7 @@
 //  If not, see https://www.gnu.org/licenses/.
 //
 
+import AppKit
 import os
 import SwiftUI
 import WhiskyKit
@@ -223,6 +224,14 @@ extension ConfigView {
                     try await action()
                 } catch {
                     logger.error("Failed to open Wine tool: \(error.localizedDescription)")
+                    // Say why: a refused bottle otherwise looks like a dead button.
+                    await MainActor.run {
+                        let alert = NSAlert()
+                        alert.messageText = "This tool couldn't open"
+                        alert.informativeText = error.localizedDescription
+                        alert.alertStyle = .warning
+                        alert.runModal()
+                    }
                 }
             }
         } label: {
