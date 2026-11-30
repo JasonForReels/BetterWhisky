@@ -32,6 +32,8 @@ final class MetalSharpEngineTests: XCTestCase {
         XCTAssertEqual(MetalSharpEngine.graphicsLane(for: .dxvk), "dxvk")
         XCTAssertEqual(MetalSharpEngine.graphicsLane(for: .recommended), "dxmt")
         XCTAssertEqual(MetalSharpEngine.graphicsLane(for: .d3dMetal), "dxmt")
+        // DXVK the Steam launcher rule chose, not the user, goes to Mullion.
+        XCTAssertEqual(MetalSharpEngine.graphicsLane(for: .dxvk, switchedByLauncher: true), "dxmt")
     }
 
     func testEngineProgramsAreFoundHoweverSpelled() {

@@ -255,8 +255,12 @@ public enum MetalSharpEngine {
     /// The engine's graphics lane for a bottle's backend. Mullion (`dxmt`) is
     /// its default and draws Direct3D 10 to 12; there is no D3DMetal in the
     /// arm64 engine.
-    static func graphicsLane(for backend: GraphicsBackend) -> String {
-        backend == .dxvk ? "dxvk" : "dxmt"
+    static func graphicsLane(for backend: GraphicsBackend, switchedByLauncher: Bool = false) -> String {
+        // The normal build moves a Steam bottle to DXVK for Chromium; Steam's
+        // own web view runs without the GPU here, and the games it starts
+        // inherit the lane, so only a DXVK the user picked is kept. MetalSharp
+        // runs Among Us on Mullion, and DXVK draws a halo over its players.
+        backend == .dxvk && !switchedByLauncher ? "dxvk" : "dxmt"
     }
 
     /// DLLs the normal build overrides to reach its own graphics files. On this
@@ -304,7 +308,9 @@ public enum MetalSharpEngine {
             env["WINEDLLOVERRIDES"] = overrides
         }
         if env["GRAPHICS_BACKEND"] == nil {
-            env["GRAPHICS_BACKEND"] = graphicsLane(for: bottle.settings.graphicsBackend)
+            env["GRAPHICS_BACKEND"] = graphicsLane(
+                for: bottle.settings.graphicsBackend, switchedByLauncher: bottle.settings.launcherSwitchedBackend
+            )
         }
         return withModRuntime(env, modded: isModded(url))
     }
