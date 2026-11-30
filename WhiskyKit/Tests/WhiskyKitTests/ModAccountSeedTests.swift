@@ -65,4 +65,14 @@ import Testing
         try Data("{}".utf8).write(to: saves.appending(path: "settings.amogus_SR"))
         #expect(ModAccountPrimer.seedDiscoveredSaves(bottleURL: bottle).isEmpty)
     }
+
+    /// MetalSharp's prefixes have a `Default` profile with its own AppData.
+    @Test func defaultProfileIsNotThePlayer() throws {
+        let (bottle, saves) = try makeBottle()
+        defer { try? FileManager.default.removeItem(at: bottle) }
+        let template = bottle.appending(path: "drive_c/users/Default/AppData/LocalLow")
+        try FileManager.default.createDirectory(at: template, withIntermediateDirectories: true)
+        let folder = ModAccountPrimer.saveFolder(.amongUs(suffix: "_TOUMira"), bottleURL: bottle)
+        #expect(folder?.standardizedFileURL == saves.standardizedFileURL)
+    }
 }

@@ -93,12 +93,22 @@ public enum ModAccountPrimer {
     static func saveFolder(_ save: ModAccountSave, bottleURL: URL) -> URL? {
         let users = bottleURL.appending(path: "drive_c/users")
         let names = (try? FileManager.default.contentsOfDirectory(atPath: users.path(percentEncoded: false))) ?? []
-        guard let user = names.sorted().first(where: { name in
-            name != "Public" && FileManager.default.fileExists(
+        // Profile templates, not people: MetalSharp's prefixes carry a
+        // `Default` folder with its own AppData, which sorts before the user.
+        let templates: Set<String> = ["public", "default", "default user", "all users"]
+        let people = names.sorted().filter { name in
+            !templates.contains(name.lowercased()) && FileManager.default.fileExists(
                 atPath: users.appending(path: "\(name)/AppData").path(percentEncoded: false)
             )
-        }) else { return nil }
-        return users.appending(path: "\(user)/AppData/LocalLow").appending(path: save.folder)
+        }
+        func folder(_ user: String) -> URL {
+            users.appending(path: "\(user)/AppData/LocalLow").appending(path: save.folder)
+        }
+        // The profile the game already saves to wins over the first name.
+        let user = people.first { name in
+            FileManager.default.fileExists(atPath: folder(name).path(percentEncoded: false))
+        } ?? people.first
+        return user.map(folder)
     }
 
     /// Whether this account save says it is signed in (`"loginStatus": 1`).
