@@ -200,6 +200,11 @@ extension Wine {
         if !overrideString.isEmpty {
             result["WINEDLLOVERRIDES"] = overrideString
         }
+        // Every Wine process of a bottle, its wineserver among them, must agree on
+        // the Rosetta-free engine's sync mode: see MetalSharpEngine.engineSyncEnvironment.
+        if Rosetta2.isBlocked {
+            result = MetalSharpEngine.withEngineSync(result)
+        }
 
         // Launch logging: safe summary of bottle, active layers, and whitelisted keys
         logLaunchSummary(bottleName: bottle.settings.name, provenance: provenance, environment: result)

@@ -114,11 +114,31 @@ final class MetalSharpEngineTests: XCTestCase {
         XCTAssertNil(modded["WINEESYNC"])
         XCTAssertEqual(modded["FEX_TSOENABLED"], "1")
         XCTAssertEqual(modded["WINEMSYNC"], "0")
+        XCTAssertEqual(modded["FEX_STRICTINPROCESSSPLITLOCKS"], "1")
+        XCTAssertEqual(modded["DOTNET_gcConcurrent"], "0")
         XCTAssertEqual(modded["WINEPREFIX"], "/b")
 
-        let plain = MetalSharpEngine.withModRuntime(base, modded: false)
+        // Every process agrees on msync with the wineserver, plain games too.
+        let plain = MetalSharpEngine.withModRuntime(["WINEMSYNC": "1", "WINEESYNC": "1"], modded: false)
         XCTAssertNil(plain["WINEESYNC"])
         XCTAssertNil(plain["FEX_TSOENABLED"])
-        XCTAssertNil(plain["WINEMSYNC"])
+        XCTAssertEqual(plain["WINEMSYNC"], "0")
+    }
+
+    func testSplashScreenIsTurnedOff() throws {
+        let game = FileManager.default.temporaryDirectory.appending(path: "Splash-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: game) }
+        let patcher = game.appending(path: "BepInEx/patchers/BepInEx.SplashScreen")
+        try FileManager.default.createDirectory(at: patcher, withIntermediateDirectories: true)
+        let config = game.appending(path: "BepInEx/config/BepInEx.SplashScreen.cfg")
+
+        MetalSharpEngine.turnOffSplashScreen(gameFolder: game)
+        XCTAssertTrue(try String(contentsOf: config, encoding: .utf8).contains("Enabled = false"))
+
+        try Data("[General]\nEnabled = true\nOnlyNoConsole = true\n".utf8).write(to: config)
+        MetalSharpEngine.turnOffSplashScreen(gameFolder: game)
+        let text = try String(contentsOf: config, encoding: .utf8)
+        XCTAssertTrue(text.contains("Enabled = false"))
+        XCTAssertTrue(text.contains("OnlyNoConsole = true"))
     }
 }

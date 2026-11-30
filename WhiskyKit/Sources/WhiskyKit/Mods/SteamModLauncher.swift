@@ -226,7 +226,11 @@ public enum SteamModLauncher {
         await ModAccountPrimer.prepare(
             appId: appId, gameFolder: version.gameFolder, modName: version.modName, bottle: bottle
         )
-        try select(ModInstaller.mainExecutable(in: copy), appId: appId, bottleURL: bottle.url)
+        let modExe = ModInstaller.mainExecutable(in: copy)
+        if Rosetta2.isBlocked, let modExe {
+            MetalSharpEngine.turnOffSplashScreen(gameFolder: modExe.deletingLastPathComponent())
+        }
+        try select(modExe, appId: appId, bottleURL: bottle.url)
     }
 
     /// Whether the bottle's Steam client is running.

@@ -74,7 +74,7 @@ public enum MetalSharpEngine {
     /// Environment winetricks needs on top of `WINE`: the 64-bit Wine is
     /// plain `wine` here.
     public static var toolEnvironment: [String: String] {
-        Rosetta2.isBlocked ? ["WINE64": "wine"] : [:]
+        Rosetta2.isBlocked ? ["WINE64": "wine"].merging(engineSyncEnvironment) { _, new in new } : [:]
     }
 
     /// Whether a winetricks verb only installs Microsoft's Visual C++ or

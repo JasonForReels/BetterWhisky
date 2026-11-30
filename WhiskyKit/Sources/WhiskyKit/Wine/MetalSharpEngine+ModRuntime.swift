@@ -27,26 +27,65 @@ extension MetalSharpEngine {
     /// an M1 either left Town of Us spinning or waiting forever at a different
     /// point each start. FEX reads these only from the environment: its
     /// `Config.json` and `AppConfig` files are not read in this engine.
+    ///
+    /// Found on an M1 with Town of Us: strict split locks got it past the
+    /// spin while Reactor patched the game, and a large first .NET heap
+    /// generation with no background collection past the one after the
+    /// first scene. On an M2 none of this was needed.
     public static let modRuntimeEnvironment: KeyValuePairs<String, String> = [
         "FEX_TSOENABLED": "1",
         "FEX_VECTORTSOENABLED": "1",
         "FEX_MEMCPYSETTSOENABLED": "1",
         "FEX_HALFBARRIERTSOENABLED": "0",
+        "FEX_STRICTINPROCESSSPLITLOCKS": "1",
+        "DOTNET_gcConcurrent": "0",
+        "DOTNET_GCgen0size": "0x20000000",
         "WINEMSYNC": "0"
     ]
+
+    /// The sync mode of every Wine process in a Rosetta-free bottle. msync,
+    /// on by default since MetalSharp Wine 11.0, missed wake-ups on an M1: a
+    /// finished web request never woke the game, which then waited forever
+    /// (plain Among Us included). ntdll and the wineserver must agree, so
+    /// this goes on every process, not only on games.
+    static let engineSyncEnvironment = ["WINEMSYNC": "0"]
+
+    static func withEngineSync(_ env: [String: String]) -> [String: String] {
+        var env = env
+        env.removeValue(forKey: "WINEESYNC")
+        env.removeValue(forKey: "WINEWFUSYNC")
+        env.merge(engineSyncEnvironment) { _, new in new }
+        return env
+    }
 
     /// The launch environment with the old engine's sync switch dropped
     /// (MetalSharp's Wine ignores `WINEESYNC`) and, for a modded game, the
     /// settings above.
     static func withModRuntime(_ env: [String: String], modded: Bool) -> [String: String] {
-        var env = env
-        env.removeValue(forKey: "WINEESYNC")
+        var env = withEngineSync(env)
         if modded {
             for (key, value) in modRuntimeEnvironment {
                 env[key] = value
             }
         }
         return env
+    }
+
+    /// Turns off BepInEx's splash screen, a second .NET program the game sends
+    /// every log line to: on an M1 under the emulator it fell behind and the
+    /// game stalled with it. Only its `Enabled` setting is written; BepInEx
+    /// adds the rest of the file on the next start.
+    public static func turnOffSplashScreen(gameFolder: URL) {
+        let patcher = gameFolder.appending(path: "BepInEx/patchers/BepInEx.SplashScreen")
+        guard FileManager.default.fileExists(atPath: patcher.path(percentEncoded: false)) else { return }
+        let config = gameFolder.appending(path: "BepInEx/config/BepInEx.SplashScreen.cfg")
+        let text = (try? String(contentsOf: config, encoding: .utf8)) ?? "[General]\n\nEnabled = true\n"
+        let off = text.replacingOccurrences(of: "Enabled = true", with: "Enabled = false")
+        guard off != text || !FileManager.default.fileExists(atPath: config.path(percentEncoded: false)) else { return }
+        try? FileManager.default.createDirectory(
+            at: config.deletingLastPathComponent(), withIntermediateDirectories: true
+        )
+        try? Data(off.utf8).write(to: config, options: .atomic)
     }
 
     /// The guard for launches that don't go through `runStream`, such as
