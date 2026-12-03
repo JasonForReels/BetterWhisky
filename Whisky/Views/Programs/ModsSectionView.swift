@@ -33,6 +33,7 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
     @State private var repoInput = ""
     @State private var pendingPlan: PendingPlan?
     @State private var message: String?
+    @ObservedObject var updateCenter = ModUpdateCenter.shared
     @State private var dropTargeted = false
     @State private var activeMod: URL?
     @State private var showAddSheet = false
@@ -130,13 +131,19 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
             ForEach(ModCompanion.companions(steamAppId: steamAppId)) { companion in
                 companionRow(companion)
             }
+            if gameBranchAppId != nil {
+                gameVersionRow
+            }
             if busy != nil || message != nil {
                 statusRow
             }
         } header: {
             Text("Mods")
         }
-        .task(id: program.url) { await refresh() }
+        .task(id: program.url) {
+            await refresh()
+            await updateCenter.loadVersionNames()
+        }
         .onReceive(NotificationCenter.default.publisher(for: SteamSignIn.signInNeededNotification)) { note in
             guard (note.object as? URL) == program.bottle.url else { return }
             launchRequest = nil
@@ -746,6 +753,60 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
             .background(.quaternary, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 
+    // MARK: Game version
+
+    /// The Steam game whose version mods pin (Among Us), if this is one.
+    private var gameBranchAppId: Int? {
+        presets.first { $0.install.frozenCopy && $0.steamAppId != nil }?.steamAppId
+    }
+
+    /// Lets a game that updated past its mods go back one version on Steam's
+    /// own `public-previous` branch, and return to the latest later.
+    private var gameVersionRow: some View {
+        let onPrevious = gameBranchAppId.flatMap {
+            SteamBranch.current(appId: $0, bottleURL: program.bottle.url)
+        } == SteamBranch.previous
+        _ = updateCenter.gameChanges // read again when the game changes version
+        let version = ModGameVersion.installed(gameFolder: gameFolder)
+        let available = gameBranchAppId.flatMap {
+            updateCenter.available(appId: $0, bottle: program.bottle, installed: version)
+        }
+        return HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(version.map { "Game version \(updateCenter.label($0))" } ?? "Game version")
+                if let available {
+                    Text(available).font(.callout).foregroundStyle(.secondary)
+                }
+                Text(onPrevious
+                     ? "On the previous version, so it stays put until you switch back."
+                     : "Updated by mistake? Go back to the version before this update.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button(onPrevious ? "Use Latest Version" : "Use Previous Version") {
+                switchGameBranch(to: onPrevious ? nil : SteamBranch.previous)
+            }
+            .disabled(busy != nil)
+        }
+    }
+
+    private func switchGameBranch(to branch: String?) {
+        guard let appId = gameBranchAppId else { return }
+        busy = branch == nil ? "Switching Among Us back to the latest version…"
+            : "Switching Among Us to the previous version…"
+        message = nil
+        Task {
+            do {
+                try await SteamBranch.switchTo(branch, appId: appId, bottle: program.bottle)
+                message = "Steam is downloading the \(branch == nil ? "latest" : "previous") version now. "
+                    + "Press Play once it's done."
+            } catch {
+                message = error.localizedDescription
+            }
+            busy = nil
+        }
+    }
+
     private var statusRow: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             if let busy {
@@ -1129,22 +1190,47 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
                 message = "\(preset.name) \(release.tagName) has no file to install."
                 return
             }
+            let text = [release.body, readmeText].compactMap { $0 }.joined(separator: "\n")
+            let required = updateCenter.requiredVersion(
+                for: release, notes: text, appId: gameBranchAppId, bottle: program.bottle
+            )
+            guard await matchProfileGame(profile, to: required, for: preset.name) else { return }
+            // The profile's picture and its Library tile use the first mod's logo.
+            let logo = ModPreset.logoURL(modFolder: profile.folder.deletingLastPathComponent())
+            if !FileManager.default.fileExists(atPath: logo.path(percentEncoded: false)) {
+                await preset.downloadLogo(into: profile.folder.deletingLastPathComponent())
+            }
             // Into this profile's copy as it is: no copy of its own.
             var rule = preset.install
             rule.frozenCopy = false
             rule.ownFolder = false
             rule.copyGame = false
-            let text = [release.body, readmeText].compactMap { $0 }.joined(separator: "\n")
             let staged = try await ModInstaller.stage(asset: asset, rule: rule, into: profile.folder)
             await checkThenInstall(
                 staged, name: preset.name, repo: preset.repo, version: release.tagName, rule: rule,
                 host: (profile.name, profile.folder),
-                required: ModGameVersion.required(in: text, modVersion: release.tagName),
+                required: required,
                 dependencies: plan?.dependencies ?? ModDependencies()
             )
         } catch {
             message = error.localizedDescription
         }
+    }
+
+    /// Puts a profile's copy of the game at the version a mod release needs,
+    /// when that differs from the version the copy has: the current game
+    /// when the mod now supports it, or the previous one from Steam when it
+    /// needs that. A profile already at the right version, or a release that
+    /// says nothing, is left alone.
+    ///
+    /// - Returns: Whether the release can go into the profile.
+    private func matchProfileGame(_ profile: Profile, to required: String?, for modName: String) async -> Bool {
+        let result = await ModUpdateCenter.shared.matchProfile(
+            profile.folder, to: required, modName: modName, gameFolder: gameFolder, bottle: program.bottle,
+            appId: gameBranchAppId, status: { busy = $0 }
+        )
+        if let note = result.note { message = note }
+        return result.ok
     }
 
     /// Checks a staged mod against the host's mods. Shows what it found
@@ -1312,6 +1398,26 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
         for preset in presets where latestVersions[preset.repo] == nil {
             latestVersions[preset.repo] = try? await GitHubReleases.latestRelease(repo: preset.repo)
         }
+        autoUpdateProfiles()
+    }
+
+    /// Updates every profile's mods that have a newer release, without being
+    /// asked. Each update goes through ``addPresetNow(_:to:)``, which first
+    /// puts the profile's copy of the game at the version the new release
+    /// needs. Each mod is tried once per visit, so a failed update doesn't loop.
+    private func autoUpdateProfiles() {
+        let updater = ModUpdateCenter.shared
+        let copies = profiles.map(\.folder)
+        guard !copies.isEmpty else { return }
+        Task {
+            await updater.checkReleases(for: copies)
+            guard updater.hasUntriedUpdates(copies) else { return }
+            await updater.updateAll(copies: copies, gameFolder: gameFolder, bottle: program.bottle)
+            let notes = copies.compactMap { updater.notes[$0] }
+            if !notes.isEmpty { message = notes.joined(separator: " ") }
+            installed = ModInstaller.installedMods(in: gameFolder)
+            await refresh()
+        }
     }
 
     /// Gets the latest release, then reads that release's notes and the README
@@ -1342,7 +1448,7 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
                     rule.frozenCopy = preset.install.frozenCopy
                 }
                 if preset.install.frozenCopy,
-                   !prepareFrozenCopy(for: preset, release: release, readme: readmeText, folderName: folderName) {
+                   await !prepareFrozenCopy(for: preset, release: release, readme: readmeText, folderName: folderName) {
                     return
                 }
                 install(
@@ -1359,9 +1465,11 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
     /// a fresh copy of the current game, the frozen copy as it is, or not at all.
     private func prepareFrozenCopy(
         for preset: ModPreset, release: GitHubRelease, readme: String?, folderName: String? = nil
-    ) -> Bool {
+    ) async -> Bool {
         let text = [release.body, readme].compactMap { $0 }.joined(separator: "\n")
-        let required = ModGameVersion.required(in: text, modVersion: release.tagName)
+        let required = updateCenter.requiredVersion(
+            for: release, notes: text, appId: gameBranchAppId, bottle: program.bottle
+        )
         let game = ModGameVersion.installed(gameFolder: gameFolder)
         let copy = ModInstaller.modFolder(for: folderName ?? preset.name, game: gameFolder).appending(path: "game")
         let hasCopy = FileManager.default.fileExists(atPath: copy.path(percentEncoded: false))
@@ -1369,8 +1477,14 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
             required: required, game: game, copy: hasCopy ? ModInstaller.frozenVersion(copy) : nil, hasCopy: hasCopy
         ) {
         case .blocked(let required, let game):
-            message = "\(preset.name) \(release.tagName) needs Among Us \(required), and this is \(game). "
-                + "Wait for a mod update that supports \(game)."
+            if ModGameVersion.isOlder(required, than: game),
+               await fetchOlderGame(required, for: preset.name, copyName: folderName ?? preset.name) {
+                return true
+            }
+            if message == nil {
+                message = "\(preset.name) \(release.tagName) needs Among Us \(required), and this is \(game). "
+                    + "Wait for a mod update that supports \(game)."
+            }
             return false
         case .keep(let required):
             message = "\(preset.name) \(release.tagName) is for Among Us \(required). Keeping the version you have."
@@ -1385,6 +1499,33 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
             }
             return true
         }
+    }
+
+    /// Gets the game version a mod needs from Steam, for the mod's own copy.
+    ///
+    /// Steam serves the current version and the one before it (the
+    /// `public-previous` branch). This switches the game to the previous one,
+    /// waits for the download, and if it is the version the mod needs, makes
+    /// the mod's frozen copy from it. Either way the game then goes back to
+    /// the latest version, so playing without mods stays up to date.
+    private func fetchOlderGame(
+        _ required: String, for modName: String, copyName: String, refreshing profileCopy: URL? = nil
+    ) async -> Bool {
+        guard let appId = gameBranchAppId else { return false }
+        let game = gameFolder
+        let result = await ModUpdateCenter.shared.fetchPrevious(
+            required, modName: modName, gameFolder: game, bottle: program.bottle, appId: appId,
+            status: { busy = $0 },
+            use: {
+            if let profileCopy {
+                try ModInstaller.refreshCopy(profileCopy, from: game)
+            } else {
+                _ = try ModInstaller.frozenCopy(of: game, for: copyName)
+            }
+            }
+        )
+        if let note = result.note { message = note }
+        return result.ok
     }
 
     private func planFromGitHub() {

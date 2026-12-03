@@ -130,11 +130,13 @@ struct ContentView: View {
             // The window's own actions, kept together at the trailing edge:
             // add, filter, refresh.
             ToolbarItemGroup(placement: .primaryAction) {
-                Button("button.createBottle", systemImage: "plus") {
-                    showBottleCreation.toggle()
+                if bottleVM.countActive() > 0 {
+                    Button("button.createBottle", systemImage: "plus") {
+                        showBottleCreation.toggle()
+                    }
+                    .help(Text("button.createBottle"))
+                    .accessibilityIdentifier("toolbar.createBottle")
                 }
-                .help(Text("button.createBottle"))
-                .accessibilityIdentifier("toolbar.createBottle")
 
                 Menu {
                     Picker("library.sort", selection: $librarySort) {
@@ -170,7 +172,10 @@ struct ContentView: View {
           }
         }
         .sheet(isPresented: $showBottleCreation) {
-            BottleCreationView(newlyCreatedBottleURL: $newlyCreatedBottleURL)
+            NewBottleView(newlyCreatedBottleURL: $newlyCreatedBottleURL) {
+                SteamLibraryModel.setupRequested = true
+                tab = .steamLibrary
+            }
         }
         .onChange(of: newlyCreatedBottleURL) { _, url in
             if let url { selected = url }

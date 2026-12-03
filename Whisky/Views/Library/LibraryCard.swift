@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 //
 //  LibraryCard.swift
 //  Whisky
@@ -42,7 +43,7 @@ enum LibraryEntryState: Equatable {
 /// executable. Stretching an icon into a poster looks broken; a wide card is the
 /// shape an icon and a name actually want, and it leaves the icon at its native
 /// size where it stays crisp.
-struct LibraryCard: View {
+struct LibraryCard: View { // swiftlint:disable:this type_body_length
     let item: LibraryEntry
     /// Only shown when there is more than one bottle, since with a single bottle
     /// the prefix is plumbing and naming it on every card is noise.
@@ -55,6 +56,8 @@ struct LibraryCard: View {
     var install: LibraryInstallState = .installed
     /// Replaces the computed subtitle, for pages that describe entries their own way.
     var detail: String?
+    /// The bottle of a mod card, so its mods can update from here.
+    var modBottle: Bottle?
 
     @State private var icon: Image?
     @State private var artwork: Image?
@@ -143,6 +146,12 @@ struct LibraryCard: View {
         .frame(height: 132)
         .overlay(alignment: .topTrailing) {
             statusView.padding(Self.controlInset)
+        }
+        .overlay(alignment: .bottomTrailing) {
+            if let copy = item.mod?.modFolder, let gameFolder = item.mod?.gameFolder {
+                LibraryModUpdateBadge(copy: copy, gameFolder: gameFolder, bottle: modBottle)
+                    .padding(Self.controlInset)
+            }
         }
         .clipShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
         .overlay {
@@ -337,7 +346,14 @@ struct LibraryCard: View {
     /// Decoding and palette sampling both happen inside ``IconCache``, which is
     /// where the reasoning about repeating them lives.
     private func loadLogo() async {
-        guard let url = item.logoURL,
+        var url = item.logoURL
+        // A mod profile made without its logo: fetch it now.
+        if url == nil, let copy = item.mod?.modFolder {
+            await ModUpdateCenter.shared.fetchMissingLogos([copy])
+            let kept = ModPreset.logoURL(modFolder: copy.deletingLastPathComponent())
+            if FileManager.default.fileExists(atPath: kept.path(percentEncoded: false)) { url = kept }
+        }
+        guard let url,
               let image = await Task.detached(operation: { NSImage(contentsOf: url) }).value else { return }
         logo = Image(nsImage: image)
     }

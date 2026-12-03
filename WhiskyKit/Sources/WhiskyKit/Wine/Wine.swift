@@ -479,7 +479,9 @@ public class Wine {
         // with one backend's files and another's environment. It must finish
         // before the program starts, since a process reads the aliases once, and
         // like every Wine process it reconciles the user profile before starting.
-        await syncCJKFontReplacements(bottle: bottle, importer: importer)
+        // Windows' colours and light/dark mode follow the Mac's, read once per process too.
+        // Games draw at the screen's full resolution instead of a blurry half.
+        await syncLaunchPresentation(bottle: bottle, importer: importer, program: url, descendants: descendantExecutableURLs) // swiftlint:disable:this line_length
 
         // The effective backend for this launch: a program-level override wins
         // over the bottle setting, and `.recommended` resolves to its concrete
@@ -1069,6 +1071,7 @@ public class Wine {
     public static func runBatchFile(url: URL, bottle: Bottle) async throws -> String {
         // A script can start a launcher too, so it gets the aliases a program launch gets.
         await syncCJKFontReplacements(bottle: bottle)
+        await syncMacAppearance(bottle: bottle)
         await syncAudioRegistry(bottle: bottle)
         // Whatever it starts runs under the bottle's wineserver, which is then Whisky's doing.
         noteUserLaunch(in: bottle)

@@ -27,6 +27,10 @@ private final class RegistryRecorder {
     private(set) var writes: [[(scope: Wine.DLLOverrideScope, overrides: String)]] = []
     /// The `.reg` documents imported besides the DLL overrides, such as the font aliases.
     private(set) var imports: [String] = []
+    /// The imports that set font aliases, leaving out the Mac appearance sync.
+    var fontImports: [String] {
+        imports.filter { $0.contains(#"\Fonts\Replacements]"#) }
+    }
 
     var writer: Wine.DLLOverrideWriter {
         { _, scopes in self.writes.append(scopes) }
@@ -200,7 +204,7 @@ final class ProgramLaunchPreparationTests {
         _ = try await program.prepareLaunch(args: [], overrideWriter: recorder.writer, importer: recorder.importer)
 
         // One import, holding all four Noto aliases: the hive has only the Microsoft ones.
-        #expect(recorder.imports == [CJKFontReplacements.registryDocument(for: CJKFontReplacements.replacements)])
+        #expect(recorder.fontImports == [CJKFontReplacements.registryDocument(for: CJKFontReplacements.replacements)])
     }
 
     @Test("No run mode imports Noto aliases into a bottle without Source Han Sans, only the Korean fallback")
@@ -216,7 +220,7 @@ final class ProgramLaunchPreparationTests {
         let expected = KoreanFontFallback.isInstalledOnHost
             ? [CJKFontReplacements.registryDocument(for: KoreanFontFallback.replacements)]
             : []
-        #expect(recorder.imports == expected)
+        #expect(recorder.fontImports == expected)
     }
 
     @Test("A launch without a Program adds the font aliases before it reads a bottle setting")
@@ -236,7 +240,7 @@ final class ProgramLaunchPreparationTests {
             at: game, bottle: bottle, overrideWriter: recorder.writer, importer: importer
         )
 
-        #expect(recorder.imports == [CJKFontReplacements.registryDocument(for: CJKFontReplacements.replacements)])
+        #expect(recorder.fontImports == [CJKFontReplacements.registryDocument(for: CJKFontReplacements.replacements)])
         // The whole launch is wined3d's: none of it is the DXVK the bottle had before the import.
         #expect(launch.environment["WINED3DMETAL"] == "0")
         #expect(recorder.overrides(for: .bottle)?["d2d1"] == "n,b")

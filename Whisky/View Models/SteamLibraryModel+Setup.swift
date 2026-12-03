@@ -43,7 +43,7 @@ enum SteamSetupStep: Int, CaseIterable, Comparable {
     var detail: String {
         switch self {
         case .creatingBottle: "Setting up a Windows environment. This takes a minute."
-        case .installingSteam: "Downloading Steam from Valve and installing it."
+        case .installingSteam: "Downloading Steam from Valve, installing and updating it."
         case .signingIn: "Steam may update itself first. Then sign in in the Steam window."
         case .loadingLibrary: "Reading the games in your account."
         }
@@ -133,10 +133,66 @@ extension SteamLibraryModel {
         guard let root = SteamLibrary.detectInstall(bottleURL: bottle.url) else {
             throw SteamLaunchError.steamNotInstalled
         }
+        await closeClashingApps(except: bottle)
         try await Wine.prepareBottlePrefix(bottle: bottle)
+        setupStep = .installingSteam
+        await SteamInstallService.preUpdate(bottle: bottle)
+        setupStep = .signingIn
         // Only Steam's sign-in should show: a signed-out client started
         // without `-silent` puts up just that window.
-        try await SteamInstallService.showSignIn(bottle: bottle)
+        // Right after it updates itself, Steam often freezes on its first
+        // starts under Wine and never shows sign-in. A restart gets past it.
+        for _ in 0 ..< 3 {
+            let started = Date()
+            try await SteamInstallService.showSignIn(bottle: bottle)
+            if await waitForSignInWindow(root: root, since: started) { return }
+            Wine.killBottle(bottle: bottle)
+            try? await Task.sleep(for: .seconds(3))
+        }
+    }
+
+    /// Steam logs `WaitingForCredentials` once its sign-in window is up.
+    private func waitForSignInWindow(root: URL, since: Date) async -> Bool {
+        let log = root.appending(path: "logs/steamui_login.txt")
+        for _ in 0 ..< 90 { // 3 minutes
+            try? await Task.sleep(for: .seconds(2))
+            if SteamInstallService.updateFinished(logs: root.appending(path: "logs"), since: since) {
+                return false
+            }
+            let modified = (try? log.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            if let modified, modified > since,
+               let text = try? String(contentsOf: log, encoding: .utf8),
+               text.suffix(2000).contains("WaitingForCredentials") {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// Two Steam clients on one account sign each other out ("Session
+    /// Replaced"), so Mac Steam and Wine in other bottles
+    /// are closed before this one starts.
+    private func closeClashingApps(except bottle: Bottle) async {
+        let macSteam = NSRunningApplication.runningApplications(withBundleIdentifier: "com.valvesoftware.steam")
+        if !macSteam.isEmpty {
+            do {
+                macSteam.forEach { $0.terminate() }
+                for _ in 0 ..< 20 where macSteam.contains(where: { !$0.isTerminated }) {
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+                // Mac Steam often ignores a polite quit; make sure it goes.
+                macSteam.filter { !$0.isTerminated }.forEach { $0.forceTerminate() }
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+        for other in BottleVM.shared.bottles where other.url != bottle.url {
+            if await Wine.isWineserverRunning(for: other) {
+                Wine.killBottle(bottle: other)
+                for _ in 0 ..< 10 where await Wine.isWineserverRunning(for: other) {
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+            }
+        }
     }
 
     /// Steam writes `loginusers.vdf` once an account signs in. The first run

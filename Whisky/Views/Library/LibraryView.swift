@@ -101,7 +101,7 @@ struct LibraryView: View {
         .task(id: reloadTrigger) {
             await model.reload(bottles: bottles)
             // Mods move to their latest release on their own, at most every few hours.
-            let updates = await ModAutoUpdater.runIfDue(bottles: bottles)
+            let updates = await ModUpdateCenter.shared.runIfDue(bottles: bottles)
             if !updates.isEmpty {
                 model.toast = ToastData(message: updates.joined(separator: " "), style: .success)
                 await model.reload(bottles: bottles)
@@ -144,7 +144,8 @@ struct LibraryView: View {
             lastPlayed: row.lastPlayed,
             state: model.state(for: row.item),
             launch: { model.launch(row, bottles: bottles) },
-            onSettings: settingsAction(for: row)
+            onSettings: settingsAction(for: row),
+            modBottle: row.item.mod?.modFolder == nil ? nil : bottles.first { $0.url == row.item.bottleURL }
         )
         .contextMenu { menu(for: row) }
     }

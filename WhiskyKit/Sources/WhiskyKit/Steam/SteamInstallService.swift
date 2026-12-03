@@ -16,6 +16,7 @@
 //  If not, see https://www.gnu.org/licenses/.
 //
 
+import CryptoKit
 import Foundation
 import os.log
 
@@ -233,6 +234,81 @@ public enum SteamInstallService {
         guard let steamRoot = SteamLibrary.detectInstall(bottleURL: bottle.url) else { return }
         _ = try await shutDownClient(steamRoot: steamRoot, bottle: bottle)
         SteamLauncher.startClient(steamExe: steamRoot.appending(path: "steam.exe"), bottle: bottle, hidden: false)
+    }
+
+    /// Puts Valve's current 64-bit client in place before Steam first starts.
+    /// Left to itself, a fresh install updates to the 32-bit client and then
+    /// to the 64-bit one, and each restart after an update crashes under Wine
+    /// (a 32-bit relaunch in wow64). Files come from Valve's own update
+    /// server and are checked against the manifest's SHA-256.
+    public static func preUpdate(bottle: Bottle) async {
+        guard let steamRoot = SteamLibrary.detectInstall(bottleURL: bottle.url) else { return }
+        try? await installClient64(steamRoot: steamRoot)
+    }
+
+    static let clientUpdateHost = URL(string: "https://client-update.steamstatic.com/")!
+
+    static func installClient64(steamRoot: URL) async throws {
+        let (manifestData, _) = try await URLSession.shared.data(
+            from: clientUpdateHost.appending(path: "steam_client_win64")
+        )
+        guard let manifest = String(data: manifestData, encoding: .utf8) else { return }
+        let packages = parseClientManifest(manifest)
+        let packageDir = steamRoot.appending(path: "package")
+        try FileManager.default.createDirectory(at: packageDir, withIntermediateDirectories: true)
+        for package in packages {
+            let target = packageDir.appending(path: package.file)
+            if !FileManager.default.fileExists(atPath: target.path(percentEncoded: false)) {
+                let source = clientUpdateHost.appending(path: package.file)
+                let (tmp, _) = try await URLSession.shared.download(from: source)
+                guard sha256(of: tmp) == package.sha2 else { throw URLError(.cannotDecodeContentData) }
+                try? FileManager.default.removeItem(at: target)
+                try FileManager.default.moveItem(at: tmp, to: target)
+            }
+            let unzip = Process()
+            unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+            unzip.arguments = ["-oq", target.path(percentEncoded: false), "-d", steamRoot.path(percentEncoded: false)]
+            try unzip.run()
+            unzip.waitUntilExit()
+        }
+        try manifestData.write(to: packageDir.appending(path: "steam_client_win64.manifest"))
+    }
+
+    /// The packages a client manifest lists, without the China and
+    /// rest-of-world bootstrapper variants (the plain `steam_win64` one is used).
+    static func parseClientManifest(_ text: String) -> [(file: String, sha2: String)] {
+        var result: [(file: String, sha2: String)] = []
+        var file: String?
+        for line in text.split(whereSeparator: \.isNewline) {
+            let parts = line.split(separator: "\"").map(String.init)
+                .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            guard parts.count == 2 else { continue }
+            if parts[0] == "file" {
+                file = parts[1]
+            } else if parts[0] == "sha2", let current = file {
+                if !current.contains("steamchina"), !current.contains("steamrow") {
+                    result.append((current, parts[1]))
+                }
+                file = nil
+            }
+        }
+        return result
+    }
+
+    static func sha256(of url: URL) -> String? {
+        guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Whether Steam's updater has finished and handed over to the relaunch
+    /// that crashes, since `since`.
+    public static func updateFinished(logs: URL, since: Date) -> Bool {
+        let url = logs.appending(path: "bootstrap_log.txt")
+        guard let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate,
+              date > since,
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return false }
+        let tail = text.suffix(300)
+        return tail.contains("launching Steam") && tail.contains("Shutdown")
     }
 
     /// After sign-in Steam opens its library window: restart it hidden,

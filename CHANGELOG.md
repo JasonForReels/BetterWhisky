@@ -6,6 +6,36 @@ What changed in each BetterWhisky release. Downloads are on the
 BetterWhisky is a fork of [frankea/Whisky](https://github.com/frankea/Whisky). Changes from
 before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHISKY-CHANGELOG.md).
 
+## [1.5.0] - 2026-12-03
+
+### Added
+- **Mods get the Among Us version they need, by themselves.** When you add a mod like
+  Town of Us, BetterWhisky checks which Among Us version it supports, from the mod's README and
+  release notes, and from when the mod came out compared with the game's last update. If the
+  game is newer, it downloads the previous version from Steam into the mod's profile only. The
+  main game stays on the latest version.
+- **Mods update by themselves**, in the Mods section and on the Library tile, which shows an
+  **Update** button and **Updating** while it works. After an update, or after Among Us updates,
+  the profile moves up to the new game once the mod supports it.
+- **Real version names.** Among Us shows as "19.1.0 (2026.12.1)" instead of only the date in
+  its files, with which versions Steam has. Names come from the Among Us wiki.
+- **Use Previous Version** and **Use Latest Version** in a game's Mods section, for when an
+  update came too early.
+- **One Set Up button.** Making a bottle first asks what it's for: games (Steam, Epic Games
+  coming soon) or apps and other programs.
+- Windows apps use your Mac's colours and light or dark appearance.
+
+### Changed
+- Program icons in BetterWhisky have the shape of Mac app icons.
+- The first start of a mod explains that Among Us will ask you to accept its privacy policy,
+  confirm your age and sign in, once.
+
+### Fixed
+- Library tiles of mod profiles show the mod's logo again.
+- Steam setup no longer hangs when Steam freezes before showing its sign-in window after
+  updating itself, and closes Mac Steam and other bottles' Steam first, so they don't sign each
+  other out.
+
 ## [1.4.3] - 2026-11-28
 
 ### Fixed
@@ -126,6 +156,7 @@ The first BetterWhisky release.
 ### Fixed
 - The command line tool looked for bottles in the old Whisky container.
 
+[1.5.0]: https://github.com/JasonForReels/BetterWhisky/releases/tag/v1.5.0
 [1.4.3]: https://github.com/JasonForReels/BetterWhisky/releases/tag/v1.4.3
 [1.4.2]: https://github.com/JasonForReels/BetterWhisky/releases/tag/v1.4.2
 [1.4.1]: https://github.com/JasonForReels/BetterWhisky/releases/tag/v1.4.1

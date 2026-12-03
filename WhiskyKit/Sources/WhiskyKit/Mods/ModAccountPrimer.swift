@@ -285,8 +285,9 @@ public enum ModAccountPrimer {
             return
         }
         ModFirstLaunch.shared.waitForPerson(
-            "Among Us is open to connect your account. Confirm your age there; "
-                + "BetterWhisky closes it by itself as soon as you're signed in. This only happens once."
+            "Among Us is open to connect your account. It will ask you to accept its privacy policy "
+                + "(\"I understand\"), confirm your age and sign in. As soon as you're signed in, "
+                + "BetterWhisky closes it and opens your mod. This only happens once."
         )
         let deadline = ContinuousClock.now.advanced(by: timeout)
         while ContinuousClock.now < deadline {

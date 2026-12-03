@@ -192,3 +192,74 @@ struct BottleCreationView: View {
 #Preview {
     BottleCreationView(newlyCreatedBottleURL: .constant(nil))
 }
+
+/// The one way to make a bottle: asks what it's for first. Games set up a
+/// launcher; anything else gets the plain bottle sheet.
+struct NewBottleView: View {
+    @Binding var newlyCreatedBottleURL: URL?
+    var onSteam: () -> Void
+
+    private enum Step { case purpose, games, apps }
+    @State private var step: Step = .purpose
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        switch step {
+        case .apps:
+            BottleCreationView(newlyCreatedBottleURL: $newlyCreatedBottleURL)
+        case .purpose:
+            chooser(title: "What's this bottle for?", back: false) {
+                choice("Games", detail: "Install a game launcher and play.", icon: "gamecontroller") {
+                    step = .games
+                }
+                choice("Apps and other programs", detail: "Run any Windows program.", icon: "app.dashed") {
+                    step = .apps
+                }
+            }
+        case .games:
+            chooser(title: "Which launcher?", back: true) {
+                choice("Steam", detail: "Set up Steam and sign in.", icon: "arrow.down.circle") {
+                    dismiss()
+                    onSteam()
+                }
+                choice("Epic Games", detail: "Coming soon", icon: "arrow.down.circle") {}
+                    .disabled(true)
+            }
+        }
+    }
+
+    private func chooser(
+        title: LocalizedStringKey, back: Bool, @ViewBuilder content: () -> some View
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(title).font(.title2.weight(.semibold))
+            content()
+            HStack {
+                if back { Button("Back") { step = .purpose } }
+                Spacer()
+                Button("create.cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            .controlSize(.large)
+        }
+        .padding(20)
+        .frame(width: ViewWidth.medium)
+    }
+
+    private func choice(
+        _ title: LocalizedStringKey, detail: LocalizedStringKey, icon: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: icon).font(.title2).frame(width: 32)
+                VStack(alignment: .leading) {
+                    Text(title).font(.headline)
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+            }
+            .padding(10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.bordered)
+    }
+}

@@ -36,7 +36,7 @@ public extension Wine {
     /// - Parameter bottle: The bottle whose wineserver to probe.
     /// - Returns: `true` if the wineserver is active, `false` otherwise.
     @MainActor
-    static func isWineserverRunning(for bottle: Bottle) async -> Bool {
+    public static func isWineserverRunning(for bottle: Bottle) async -> Bool {
         // Deliberately does NOT go through runWineserverProcess: a -k0 probe
         // only needs WINEPREFIX, while the full path builds the entire launch
         // environment and creates + retention-scans a log file per call — the

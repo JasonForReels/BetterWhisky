@@ -123,7 +123,9 @@ public actor IconCache {
         // A nil result (no renderable icon, or a guarded/failed parse) is NOT
         // cached as a blank image: returning nil here lets `iconOrFallback`
         // reach the real system fallback icon on every call.
-        guard let icon = pefile?.bestIcon() else { return nil }
+        guard let extracted = pefile?.bestIcon() else { return nil }
+        // Shown the way Mac apps are: in the rounded-square icon shape.
+        let icon = MacIconStyle.styled(extracted)
 
         memoryCache.setObject(icon, forKey: url as NSURL)
         return icon

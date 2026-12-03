@@ -333,7 +333,7 @@ public extension ModInstaller {
     /// The mod's frozen copy of the game: `<Game> Mods/<Mod>/game`, cloned from
     /// the installed game when it doesn't exist yet. On APFS the clone shares
     /// storage with the original until Steam changes it.
-    static func frozenCopy(of gameFolder: URL, for modName: String) throws -> URL {
+    public static func frozenCopy(of gameFolder: URL, for modName: String) throws -> URL {
         let copy = modFolder(for: modName, game: gameFolder).appending(path: "game")
         if !FileManager.default.fileExists(atPath: copy.path(percentEncoded: false)) {
             try FileManager.default.createDirectory(
@@ -352,7 +352,7 @@ public extension ModInstaller {
 
     /// The game's own executable in `folder`: a top-level .exe that isn't a
     /// crash reporter or uninstaller.
-    static func mainExecutable(in folder: URL, preferring name: String? = nil) -> URL? {
+    public static func mainExecutable(in folder: URL, preferring name: String? = nil) -> URL? {
         if let name {
             let url = folder.appending(path: name)
             if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) { return url }
@@ -365,8 +365,34 @@ public extension ModInstaller {
             .map { folder.appending(path: $0) }
     }
 
+    /// Brings a profile's copy of the game to the game in `gameFolder`, keeping
+    /// its mods.
+    ///
+    /// Each of the game's own files and folders replaces the copy's, so the
+    /// copy's mod loader, plugins and other files of its own stay; the mod
+    /// loader rebuilds its cache for the new game files on the next start.
+    /// Then records the copy's new game version.
+    public static func refreshCopy(_ copy: URL, from gameFolder: URL) throws {
+        let fileManager = FileManager.default
+        let skip: Set<String> = [manifestName, backupFolder, ".betterwhisky-loader", ".betterwhisky-game-version"]
+        for name in try fileManager.contentsOfDirectory(atPath: gameFolder.path(percentEncoded: false))
+        where !skip.contains(name) {
+            let target = copy.appending(path: name)
+            if fileManager.fileExists(atPath: target.path(percentEncoded: false)) {
+                try fileManager.removeItem(at: target)
+            }
+            try fileManager.copyItem(at: gameFolder.appending(path: name), to: target)
+        }
+        let marker = copy.appending(path: ".betterwhisky-game-version")
+        if let version = ModGameVersion.installed(gameFolder: copy) {
+            try Data(version.utf8).write(to: marker)
+        } else {
+            try? fileManager.removeItem(at: marker)
+        }
+    }
+
     /// The game version a frozen copy was made at.
-    static func frozenVersion(_ copy: URL) -> String? {
+    public static func frozenVersion(_ copy: URL) -> String? {
         (try? Data(contentsOf: copy.appending(path: ".betterwhisky-game-version")))
             .flatMap { String(data: $0, encoding: .utf8) }
     }

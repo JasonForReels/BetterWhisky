@@ -58,6 +58,28 @@ public enum ModGameVersion {
         return nil
     }
 
+    /// The game version a mod release needs, from dates: a release that came
+    /// out after the game's latest update supports it (mod makers test
+    /// against a new game before releasing), one from before needs the
+    /// previous version. The versions are the days Steam made each one live,
+    /// which is what the game's own date versions are. Falls back to what the
+    /// release says when the dates aren't known.
+    public static func required(
+        published: Date?, latestLive: Date?, previousLive: Date?, stated: String?
+    ) -> String? {
+        guard let published, let latestLive else { return stated }
+        if published >= latestLive { return dateVersion(of: latestLive) }
+        return previousLive.map(dateVersion(of:)) ?? stated
+    }
+
+    /// A day as a date version, `2026.9.29`.
+    public static func dateVersion(of date: Date) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return "\(parts.year ?? 0).\(parts.month ?? 0).\(parts.day ?? 0)"
+    }
+
     /// What to do with a mod release, given the game versions involved.
     public enum Decision: Equatable, Sendable {
         /// Install it. With `freshCopy`, re-clone the game first (the release
@@ -89,8 +111,22 @@ public enum ModGameVersion {
     }
 
     /// Whether two versions are the same release (`2024.3.5s` == `2024.03.05`).
+    ///
+    /// Dates a few days apart count as one release: a version's date and the
+    /// day Steam made it live can differ by a day or two, and releases are
+    /// weeks apart.
     public static func matches(_ lhs: String, _ rhs: String) -> Bool {
-        normalize(lhs) == normalize(rhs)
+        if normalize(lhs) == normalize(rhs) { return true }
+        guard let left = GameVersionNames.day(of: lhs), let right = GameVersionNames.day(of: rhs) else { return false }
+        return abs(left - right) <= GameVersionNames.toleranceDays
+    }
+
+    /// Whether `lhs` is an older release than `rhs` (`2024.11.26` < `2025.3.4`).
+    public static func isOlder(_ lhs: String, than rhs: String) -> Bool {
+        if matches(lhs, rhs) { return false }
+        let left = normalize(lhs).split(separator: ".").map { Int($0) ?? 0 }
+        let right = normalize(rhs).split(separator: ".").map { Int($0) ?? 0 }
+        return left.lexicographicallyPrecedes(right)
     }
 
     static func normalize(_ version: String) -> String {
