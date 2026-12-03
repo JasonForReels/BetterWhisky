@@ -12,6 +12,23 @@
         <description>BetterWhisky releases</description>
         <language>en</language>
         <item>
+            <title>1.5.0</title>
+            <pubDate>Thu, 03 Dec 2026 17:01:47 +0200</pubDate>
+            <link>https://github.com/JasonForReels/BetterWhisky</link>
+            <sparkle:version>202612031451</sparkle:version>
+            <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.5.0/BetterWhisky-1.5.0.dmg" length="15534814" type="application/octet-stream" sparkle:edSignature="u+PT7SSJz12FrBn8U0/ajhezraYfAFBEJ2EZbAcmmniagc/YDdKoQ0zt9qsdyElnp4flYLWPrScvqSxlCR/5Bw=="/>
+            <sparkle:deltas>
+                <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.5.0/BetterWhisky202612031451-202611280911.delta" sparkle:deltaFrom="202611280911" length="1539174" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="YLAbrPWzrLGr4EeBuvGQl97Ryq1EvPLkiFHRq2OVpyJyI2zLfh22132SzpgjNwDihQJ0bf8I3YDvtQAjK1LPAA=="/>
+                <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.5.0/BetterWhisky202612031451-202611271756.delta" sparkle:deltaFrom="202611271756" length="1552114" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="MfxCvFZZ7SqbI375X7u8UM9qfRDI8yOpj3iL6cZ39ZoCP/XK74l+9hba+cRo/Rp3fu+1cAJ7gIlgvAXbXunOAw=="/>
+                <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.5.0/BetterWhisky202612031451-202611251752.delta" sparkle:deltaFrom="202611251752" length="1603610" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="4KZYSV0ubrzsZn9hoZ1+UI2KQy/YkYi9pPIZv9U5NuiOIJmP29hgapbo2WscZ9TAMf/8tVzbuAG7V3MvxHSoAg=="/>
+                <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.5.0/BetterWhisky202612031451-202611250806.delta" sparkle:deltaFrom="202611250806" length="1674486" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="ur9TZ3zt0Y8UQgktCz3ynTiFp+TC22CTYjIYRBP00MNGjwvPuOsVZ6fsUmTE7TE9U76v7RADpYE3C1Xyb4H5AQ=="/>
+                <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.5.0/BetterWhisky202612031451-202611241808.delta" sparkle:deltaFrom="202611241808" length="2061302" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="dBNSLxWAkaAT91EgqNbCpXIkeBpcOi3sy7TGFbx5vDsqtDsfAuwlSEZIkSEtEqn5X6uNSs5RO/ewqrXAYe7pBA=="/>
+            </sparkle:deltas>
+        </item>
+        <item>
             <title>1.4.3</title>
             <pubDate>Sat, 28 Nov 2026 11:14:21 +0200</pubDate>
             <link>https://github.com/JasonForReels/BetterWhisky</link>
@@ -19,7 +36,7 @@
             <sparkle:shortVersionString>1.4.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.3/BetterWhisky-1.4.3.dmg" length="15348689" type="application/octet-stream" sparkle:edSignature="6gododB0p5ajR1itnqAgUndYHDzdjy5k1xy5jTM88CZ32NoVAWtwfkzUw46JqyoaPBEzyoWF9AbD0gKBWTuDBg=="/>
+            <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.5.0/BetterWhisky-1.4.3.dmg" length="15348689" type="application/octet-stream" sparkle:edSignature="6gododB0p5ajR1itnqAgUndYHDzdjy5k1xy5jTM88CZ32NoVAWtwfkzUw46JqyoaPBEzyoWF9AbD0gKBWTuDBg=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.3/BetterWhisky202611280911-202611271756.delta" sparkle:deltaFrom="202611271756" length="774862" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="4z2hI9V/4mUykGjht4F4P2zdHHY58zwEEFNxrPL8c95yX1csL2spqCgS+OSyp7H3TCn58rg1EW3GIRKLpf/OBA=="/>
                 <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.3/BetterWhisky202611280911-202611251752.delta" sparkle:deltaFrom="202611251752" length="1031218" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="62tvxrnAU9DwpJexJIUbdnSDs6plHLlA6RU+/0cQ3WQCFAzEsNDQZVUU6Im3gqyqfHViG3XXNdh/yRvG2vd2Dg=="/>
@@ -36,30 +53,13 @@
             <sparkle:shortVersionString>1.4.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.3/BetterWhisky-1.4.2.dmg" length="15862029" type="application/octet-stream" sparkle:edSignature="w1vLf3iMjXAaj5AmAnh9rMPsrvdjQqhOoA8e26voorHxCjOku2ilYJhwVa/bdelfh6eJpRyrJQqOYdwUboJlAw=="/>
+            <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.5.0/BetterWhisky-1.4.2.dmg" length="15862029" type="application/octet-stream" sparkle:edSignature="w1vLf3iMjXAaj5AmAnh9rMPsrvdjQqhOoA8e26voorHxCjOku2ilYJhwVa/bdelfh6eJpRyrJQqOYdwUboJlAw=="/>
             <sparkle:deltas>
                 <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.2/BetterWhisky202611271756-202611251752.delta" sparkle:deltaFrom="202611251752" length="994550" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="wVyUyCp1TEnmoJxzt70apd41uAuxDfcBJQz7BCirNdsAbwDN/7K7Bx5Pg42ggQ/ObGomNCcYiKlTNFISrJ6BCw=="/>
                 <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.2/BetterWhisky202611271756-202611250806.delta" sparkle:deltaFrom="202611250806" length="1103750" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="s7Uk3rhKCfLzT8Ab6rE9dkeA/IdP/WajkCM0ir7qgH/VdsedcEv6/UkGNi4cjfqWatDDRAvE1Fd2Z7YyhrNKCA=="/>
                 <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.2/BetterWhisky202611271756-202611241808.delta" sparkle:deltaFrom="202611241808" length="1561394" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="V8M5jFD7C7pl84LiqLLT8z9xqNxETvkJ94mNtiy25YlEvRVrH3n2wEXXYtjPRbeNDOTU9UGL1XWZ0dFyzC4pAA=="/>
                 <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.2/BetterWhisky202611271756-202611240713.delta" sparkle:deltaFrom="202611240713" length="2284462" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="1CQy82aGkdSXrBkBr3MPNtFI5IoSBxcZ54MyK/aHUO02hAVS9rMXdLmdntDHFOeL4AMoqAX9SzcVgfujUcThDw=="/>
                 <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.2/BetterWhisky202611271756-202611231804.delta" sparkle:deltaFrom="202611231804" length="2327250" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="DGj2mnCu4Wi62rUgsOKUEVit1K7FYsuIKh8wi/OKc4cCagvMzc0YrfQEAZdkf+S9Dowi3Wl+CMssVHZnNd8cAA=="/>
-            </sparkle:deltas>
-        </item>
-        <item>
-            <title>1.4.1</title>
-            <pubDate>Wed, 25 Nov 2026 19:57:14 +0200</pubDate>
-            <link>https://github.com/JasonForReels/BetterWhisky</link>
-            <sparkle:version>202611251752</sparkle:version>
-            <sparkle:shortVersionString>1.4.1</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
-            <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.3/BetterWhisky-1.4.1.dmg" length="15299974" type="application/octet-stream" sparkle:edSignature="HJJsNtTg2Aj3zxS/29yl6/nXYid7CexvrJGWiwZGqjI7TeOjH31D8IODnTN8aA5hp75D2LQZhtWJRepXhAd4BQ=="/>
-            <sparkle:deltas>
-                <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.1/BetterWhisky202611251752-202611250806.delta" sparkle:deltaFrom="202611250806" length="510830" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="aabq2zaU2igs2SkYiAsvmIqLCVWulq7lc3T/q5dARlFUhqR7MOa4Qhue+kEhPdBfQlRty2wfzPHNDZ1eiJb9DA=="/>
-                <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.1/BetterWhisky202611251752-202611241808.delta" sparkle:deltaFrom="202611241808" length="1412902" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="0rAkAfpjmU0PZr+Ss5N5aj9aKdT7mn4pk1/TBJ7TqMVSY9V84T1bG2GXI1XXihc3VEi6nWW8Toees7rSHlJoDw=="/>
-                <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.1/BetterWhisky202611251752-202611240713.delta" sparkle:deltaFrom="202611240713" length="2250178" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="q0Um8x+QScjRreiWfNqDCo6EywimDrlbvorDWZDBgVLiXyJlFJRNmjuv6VYbXCyiUc8OzLpuZ/Rfy7xH3tHoAQ=="/>
-                <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.1/BetterWhisky202611251752-202611231804.delta" sparkle:deltaFrom="202611231804" length="2291778" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="i4Rb0JG9PXKBgZjR02X1OIVhm+gPxO/FZ6O4gAEOu33j4FI8YWWl3NMFDMosWlo1hd/4rrB+PyetWTQF4VfDCQ=="/>
-                <enclosure url="https://github.com/JasonForReels/BetterWhisky/releases/download/v1.4.1/BetterWhisky202611251752-202611231435.delta" sparkle:deltaFrom="202611231435" length="2304674" type="application/octet-stream" sparkle:deltaFromSparkleExecutableSize="976464" sparkle:deltaFromSparkleLocales="de,he,ar,el,ja,fa,uk" sparkle:edSignature="OPoiiq1b29rEqk9NHpXHSQE8hyl7FwoX5mnyU525Oaz1MAOJGUHg8QI/myb12EIr7gyx9T/sv2s5nZ9VbP3bAw=="/>
             </sparkle:deltas>
         </item>
     </channel>
