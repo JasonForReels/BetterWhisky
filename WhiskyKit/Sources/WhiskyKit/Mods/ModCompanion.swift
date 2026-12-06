@@ -40,6 +40,12 @@ public struct ModCompanion: Hashable, Sendable, Identifiable {
     public var steamAppId: Int
     /// Arguments it needs under Wine.
     public var launchArguments: [String]
+    /// Edits made to the app's own files so it works under Wine.
+    public var filePatches: [ModCompanionPatch] = []
+    /// The app's own settings file, under each Wine user's
+    /// `AppData/Roaming`, and the settings it starts with under Wine.
+    public var settingsFile: String?
+    public var defaultSettings: [String: Bool] = [:]
     /// The logo the app ships for it, by asset name.
     public var logoAsset: String?
     public var summary: String
@@ -58,6 +64,20 @@ public struct ModCompanion: Hashable, Sendable, Identifiable {
             // swap chain, which Wine lacks (the window stays white): drawing
             // in the main process avoids it.
             launchArguments: ["--no-sandbox", "--in-process-gpu"],
+            // Its windows draw their own title bar, with the settings button,
+            // but Electron still gives them a caption, so Wine adds a macOS
+            // title bar on top that covers it. Without a thick frame they
+            // have none. Same length, so the archive's index stays right.
+            filePatches: [ModCompanionPatch(
+                file: "resources/app.asar",
+                find: "    frame: false,\n    fullscreenable: false,",
+                replace: "    frame: false,\n    thickFrame: false,    "
+            )],
+            // electron-store's file. Drawn by the GPU, the see-through overlay
+            // over the game comes out black under Wine; drawn in software,
+            // Wine makes it see-through. The player can still turn it back on.
+            settingsFile: "bettercrewlink/config.json",
+            defaultSettings: ["hardware_acceleration": false],
             logoAsset: "ModLogo-BetterCrewLink",
             summary: "Proximity voice chat. Runs next to the game, so it works with any profile's mods."
         )
@@ -85,6 +105,75 @@ public struct ModCompanion: Hashable, Sendable, Identifiable {
             }
         }
         return nil
+    }
+
+    // MARK: Settings
+
+    /// The app's settings files, one per Wine user.
+    func settingsFiles(bottleURL: URL) -> [URL] {
+        guard let settingsFile else { return [] }
+        let users = bottleURL.appending(path: "drive_c/users")
+        var names = (try? FileManager.default.contentsOfDirectory(atPath: users.path(percentEncoded: false))) ?? []
+        names.removeAll { $0 == "Public" || $0.hasPrefix(".") }
+        if names.isEmpty { names = [WineUserProfile.crossOverName] }
+        return names.sorted().map {
+            users.appending(path: $0).appending(path: "AppData/Roaming").appending(path: settingsFile)
+        }
+    }
+
+    /// Writes `changes` into the app's settings file for every Wine user,
+    /// keeping everything else in it. With `onlyMissing`, a setting already
+    /// there is left alone. The app reads the file when it starts.
+    public func updateSettings(_ changes: [String: Any], onlyMissing: Bool = false, bottleURL: URL) {
+        let fileManager = FileManager.default
+        for file in settingsFiles(bottleURL: bottleURL) {
+            var settings: [String: Any] = [:]
+            if let data = try? Data(contentsOf: file) {
+                // A file we can't read is the app's to sort out: never overwrite it.
+                guard let existing = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
+                settings = existing
+            }
+            let apply = onlyMissing ? changes.filter { settings[$0.key] == nil } : changes
+            if apply.isEmpty { continue }
+            settings.merge(apply) { _, new in new }
+            guard let data = try? JSONSerialization.data(
+                withJSONObject: settings, options: [.prettyPrinted, .sortedKeys]
+            ) else { continue }
+            try? fileManager.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? data.write(to: file, options: .atomic)
+        }
+    }
+
+    /// Writes ``defaultSettings`` where the app has no setting of its own yet,
+    /// so a choice the player made is kept.
+    public func applyDefaultSettings(bottleURL: URL) {
+        guard !defaultSettings.isEmpty else { return }
+        updateSettings(defaultSettings, onlyMissing: true, bottleURL: bottleURL)
+    }
+
+    /// Makes the installed app's ``filePatches``. Already-made edits are
+    /// found no more, so this is safe to run again, and an update the edit
+    /// no longer fits is left as it is.
+    public func applyFilePatches(bottleURL: URL) {
+        guard let folder = installedExecutable(bottleURL: bottleURL)?.deletingLastPathComponent() else { return }
+        for patch in filePatches {
+            let file = folder.appending(path: patch.file)
+            let find = Data(patch.find.utf8), replace = Data(patch.replace.utf8)
+            guard find.count == replace.count, var data = try? Data(contentsOf: file),
+                  data.range(of: find) != nil else { continue }
+            var start = data.startIndex
+            while let range = data.range(of: find, in: start..<data.endIndex) {
+                data.replaceSubrange(range, with: replace)
+                start = range.upperBound
+            }
+            try? data.write(to: file, options: .atomic)
+        }
+    }
+
+    /// Readies the app to start: its file edits and default settings.
+    public func prepareToStart(bottleURL: URL) {
+        applyFilePatches(bottleURL: bottleURL)
+        applyDefaultSettings(bottleURL: bottleURL)
     }
 
     // MARK: Installing
@@ -128,6 +217,7 @@ public struct ModCompanion: Hashable, Sendable, Identifiable {
         )
         try? FileManager.default.removeItem(at: target)
         try FileManager.default.moveItem(at: app, to: target)
+        prepareToStart(bottleURL: bottleURL)
         return release.tagName
     }
 
@@ -148,7 +238,8 @@ public struct ModCompanion: Hashable, Sendable, Identifiable {
 
     /// The installed app as a program of `bottle`, with the arguments it
     /// needs under Wine saved on it unless the person set their own, so a
-    /// Library card or the Run button starts it like the Mods row does.
+    /// Library card or the Run button starts it like the Mods row does,
+    /// readied by ``prepareToStart(bottleURL:)``.
     @MainActor
     public func program(in bottle: Bottle) -> Program? {
         guard let exe = installedExecutable(bottleURL: bottle.url) else { return nil }
@@ -156,6 +247,7 @@ public struct ModCompanion: Hashable, Sendable, Identifiable {
         if program.settings.arguments.trimmingCharacters(in: .whitespaces).isEmpty {
             program.settings.arguments = launchArguments.joined(separator: " ")
         }
+        prepareToStart(bottleURL: bottle.url)
         return program
     }
 
@@ -212,4 +304,12 @@ public enum ModCompanionError: LocalizedError {
         case .notInInstaller(let name, let exe): return "\(name)'s installer doesn't have \(exe) where expected."
         }
     }
+}
+
+/// A same-length edit to one of a companion app's files.
+public struct ModCompanionPatch: Hashable, Sendable {
+    /// The file, from the app's folder.
+    public var file: String
+    public var find: String
+    public var replace: String
 }

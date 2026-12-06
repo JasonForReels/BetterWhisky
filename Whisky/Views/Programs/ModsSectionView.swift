@@ -1112,6 +1112,7 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
     }
 
     private func start(_ companion: ModCompanion, at exe: URL) {
+        companion.prepareToStart(bottleURL: program.bottle.url)
         Task {
             do {
                 try await Wine.runProgram(at: exe, args: companion.launchArguments, bottle: program.bottle)
