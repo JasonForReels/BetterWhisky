@@ -6,6 +6,15 @@ What changed in each BetterWhisky release. Downloads are on the
 BetterWhisky is a fork of [frankea/Whisky](https://github.com/frankea/Whisky). Changes from
 before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHISKY-CHANGELOG.md).
 
+## [1.5.1] - 2026-12-06
+
+### Fixed
+- **BetterCrewLink's settings button is back.** macOS's title bar covered the one BetterCrewLink
+  draws itself, settings button and all. It now has its own title bar, as on Windows.
+- **BetterCrewLink's overlay is see-through** over the game, instead of a black window.
+
+Both apply the next time BetterCrewLink starts, with no need to reinstall it.
+
 ## [1.5.0] - 2026-12-03
 
 ### Added
@@ -156,6 +165,7 @@ The first BetterWhisky release.
 ### Fixed
 - The command line tool looked for bottles in the old Whisky container.
 
+[1.5.1]: https://github.com/JasonForReels/BetterWhisky/releases/tag/v1.5.1
 [1.5.0]: https://github.com/JasonForReels/BetterWhisky/releases/tag/v1.5.0
 [1.4.3]: https://github.com/JasonForReels/BetterWhisky/releases/tag/v1.4.3
 [1.4.2]: https://github.com/JasonForReels/BetterWhisky/releases/tag/v1.4.2
