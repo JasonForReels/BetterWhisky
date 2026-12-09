@@ -8,8 +8,8 @@
   <a href="https://github.com/JasonForReels/BetterWhisky/releases/latest"><img alt="Download BetterWhisky for Mac" src="https://img.shields.io/badge/Download_for_Mac-0a84ff?style=for-the-badge"></a>
 
   <a href="#install"><img alt="Install" src="https://img.shields.io/badge/Install-2b2b2b?style=flat-square"></a>
-  <a href="#1-make-a-bottle"><img alt="1. Make a bottle" src="https://img.shields.io/badge/1._Make_a_bottle-2b2b2b?style=flat-square"></a>
-  <a href="#2-install-steam-or-any-windows-program"><img alt="2. Install Steam" src="https://img.shields.io/badge/2._Install_Steam-2b2b2b?style=flat-square"></a>
+  <a href="#1-set-up-steam"><img alt="1. Set up Steam" src="https://img.shields.io/badge/1._Set_up_Steam-2b2b2b?style=flat-square"></a>
+  <a href="#2-install-games-or-other-windows-programs"><img alt="2. Install games" src="https://img.shields.io/badge/2._Install_games-2b2b2b?style=flat-square"></a>
   <a href="#3-play"><img alt="3. Play" src="https://img.shields.io/badge/3._Play-2b2b2b?style=flat-square"></a>
   <a href="#4-add-mods-with-profiles"><img alt="4. Add mods" src="https://img.shields.io/badge/4._Add_mods-2b2b2b?style=flat-square"></a>
   <a href="#play-town-of-us-mira-step-by-step"><img alt="Town of Us: Mira guide" src="https://img.shields.io/badge/Town_of_Us:_Mira_guide-c0392b?style=flat-square"></a>
@@ -43,30 +43,34 @@ BetterWhisky updates itself after that. When a new version is out, it offers to 
 
 ## How to use BetterWhisky
 
-### 1. Make a bottle
+### 1. Set up Steam
+
+You don't need to make a bottle or download `SteamSetup.exe` yourself: **Set Up** does it.
+
+1. Open BetterWhisky and click **Set Up** (on the Bottles tab, or **+** at the top right once you
+   have a bottle).
+2. Choose **Games**, then **Steam**. BetterWhisky makes a bottle, installs Steam and opens it.
+   (Epic Games is coming soon.)
+3. Sign in to Steam. You sign in to Steam directly; BetterWhisky doesn't see or store your password.
 
 A **bottle** is its own Windows setup on your Mac. Games installed in it share its settings.
 
-1. Click **+** at the top right.
-2. Give it a name (for example *Steam Games*), keep **Windows 10** unless a game says otherwise,
-   and click **Create**.
+### 2. Install games or other Windows programs
 
-### 2. Install Steam (or any Windows program)
+- **Steam games:** install them in Steam as you would on Windows. They appear in BetterWhisky's
+  **Library** tab on their own.
+- **Other programs:** click **+** → **Apps and other programs**, name the bottle, keep
+  **Windows 10** unless the program says otherwise, and click **Create**. Then open the bottle in
+  the **Bottles** tab, click **▶ Run…** and choose the program's installer, or drag the `.exe`
+  onto the BetterWhisky window.
 
-1. Download the Windows installer from the program's site, for example `SteamSetup.exe` from
-   [steampowered.com](https://store.steampowered.com/about/).
-2. Open the **Bottles** tab, click your bottle, then click **▶ Run…** in the toolbar and choose
-   the installer. You can also drag the `.exe` app onto the BetterWhisky window.
-3. Follow the installer as you would on Windows.
-
-Installed programs and Steam games appear in the **Library** tab on their own. To keep a program
-handy, pin it: **Bottles** → your bottle → **Pin Program**.
+To keep a program handy, pin it: **Bottles** → your bottle → **Pin Program**.
 
 ### 3. Play
 
 - In the **Library**, click a game, or hover it and click **▶**. Steam games start through
   Steam, so you stay signed in.
-- **Search** allows you to finds games, mods and bottles as you type.
+- **Search** finds games, mods and bottles as you type.
 - Right-click a card for **Mods…**, **Configure Bottle**, or, for a pinned program,
   **Show in Finder** and **Remove Pin**.
 
@@ -92,14 +96,12 @@ profile button beside **Play** on the Library banner, or right-click a game and 
 
 ### Play Town of Us: Mira, step by step
 
-You don't need to download `SteamSetup.exe` yourself: **Set Up Steam** installs Steam for you.
-
 1. Check your Mac: Apple menu → **About This Mac**. You need an **M1, M2, M3** or newer chip and
    **macOS 15 Sequoia** or newer.
 2. Download BetterWhisky (see [Install](#install)), move it to Applications, and open it. Let the
    first-time setup finish.
-3. Click **Set Up Steam** (in the sidebar or the Library) and wait while it creates the bottle and
-   installs Steam.
+3. Click **Set Up** → **Games** → **Steam**, and wait while it creates the bottle and installs
+   Steam.
 4. Sign in to Steam. You sign in to Steam directly; BetterWhisky doesn't see or store your password.
 5. Install **Among Us** from your Steam library.
 6. In BetterWhisky's **Library**, hover the Among Us card and click the **gear**.
