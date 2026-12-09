@@ -252,7 +252,7 @@ struct SteamLibraryView: View {
             Text(failure ?? "BetterWhisky shows the games in your Steam library once you've signed in to Steam. "
                 + "It sets Steam up for you if needed.")
         } actions: {
-            Button("Set Up Steam") { model.setUpSteam() }
+            Button("Set Up") { model.setUpSteam() }
                 .buttonStyle(.borderedProminent)
         }
     }
