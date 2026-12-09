@@ -6,6 +6,14 @@ What changed in each BetterWhisky release. Downloads are on the
 BetterWhisky is a fork of [frankea/Whisky](https://github.com/frankea/Whisky). Changes from
 before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHISKY-CHANGELOG.md).
 
+## [1.5.2] - 2026-12-09
+
+### Changed
+- **One Set Up button.** In the Library, **Set Up Steam** is now **Set Up**, like on the Bottles
+  tab, and it asks which launcher you want: **Steam**, or **Epic Games** (Coming Soon).
+- **The README's setup steps** match: **Set Up** → **Games** → **Steam** makes the bottle and
+  installs Steam, with no `SteamSetup.exe` to download yourself.
+
 ## [1.5.1] - 2026-12-06
 
 ### Fixed
