@@ -232,7 +232,7 @@ struct NewBottleView: View {
                     dismiss()
                     onSteam()
                 }
-                choice("Epic Games", detail: "Coming soon", icon: "arrow.down.circle") {}
+                choice("Epic Games", detail: "Coming Soon", icon: "arrow.down.circle") {}
                     .disabled(true)
             }
         }
