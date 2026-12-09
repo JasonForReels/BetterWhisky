@@ -35,6 +35,7 @@ struct SteamLibraryView: View {
     @State private var modsProgram: Program?
     /// A game with mods installed, waiting for the person to pick a version.
     @State private var playChoice: SteamLibraryRow?
+    @State private var showLauncherChoice = false
 
     private var visible: [SteamLibraryRow] {
         model.visibleRows(filter: filter, sort: sort, search: search)
@@ -252,8 +253,11 @@ struct SteamLibraryView: View {
             Text(failure ?? "BetterWhisky shows the games in your Steam library once you've signed in to Steam. "
                 + "It sets Steam up for you if needed.")
         } actions: {
-            Button("Set Up") { model.setUpSteam() }
+            Button("Set Up") { showLauncherChoice = true }
                 .buttonStyle(.borderedProminent)
+        }
+        .sheet(isPresented: $showLauncherChoice) {
+            NewBottleView(newlyCreatedBottleURL: .constant(nil), launcherOnly: true) { model.setUpSteam() }
         }
     }
 }
@@ -345,7 +349,6 @@ enum LibraryInstallState: Equatable {
 struct LibraryInstallIndicator: View {
     let install: LibraryInstallState
     let isActive: Bool
-
     var body: some View {
         switch install {
         case .notInstalled:

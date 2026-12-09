@@ -198,9 +198,19 @@ struct BottleCreationView: View {
 struct NewBottleView: View {
     @Binding var newlyCreatedBottleURL: URL?
     var onSteam: () -> Void
+    /// Skips "What's this bottle for?" and opens on the launcher choice,
+    /// for places that already know it's for games (the Library).
+    var launcherOnly: Bool
 
     private enum Step { case purpose, games, apps }
-    @State private var step: Step = .purpose
+    @State private var step: Step
+
+    init(newlyCreatedBottleURL: Binding<URL?>, launcherOnly: Bool = false, onSteam: @escaping () -> Void) {
+        _newlyCreatedBottleURL = newlyCreatedBottleURL
+        self.launcherOnly = launcherOnly
+        self.onSteam = onSteam
+        _step = State(initialValue: launcherOnly ? .games : .purpose)
+    }
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -217,7 +227,7 @@ struct NewBottleView: View {
                 }
             }
         case .games:
-            chooser(title: "Which launcher?", back: true) {
+            chooser(title: "Which launcher?", back: !launcherOnly) {
                 choice("Steam", detail: "Set up Steam and sign in.", icon: "arrow.down.circle") {
                     dismiss()
                     onSteam()
