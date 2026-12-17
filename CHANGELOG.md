@@ -20,8 +20,8 @@ before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHI
 - A profile that uses an older game version for its mod keeps the files that differ from the
   installed game, so it saves little space. The saving is biggest when a profile is on the
   current game version.
-- A shared profile isn't rebuilt when Among Us updates yet. Turn sharing off and on again to
-  bring it up to date.
+- A shared profile is rebuilt from the installed game each time it starts, so it follows Among Us
+  updates, except for files its mod keeps on an older game version.
 
 ## [1.4.3] - 2026-11-28
 
