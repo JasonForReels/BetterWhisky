@@ -231,6 +231,13 @@ public enum SteamModLauncher {
         await ModAccountPrimer.prepare(
             appId: appId, gameFolder: version.gameFolder, modName: version.modName, bottle: bottle
         )
+        // A profile that shares the installed game is rebuilt from it now, after
+        // the plain game has signed in, and the setting makes every profile share it.
+        if shareInstall {
+            try ModSharedProfile.enable(copy, game: version.gameFolder)
+        } else if ModSharedProfile.isShared(copy) {
+            try ModSharedProfile.refresh(copy, game: version.gameFolder)
+        }
         try select(ModInstaller.mainExecutable(in: copy), appId: appId, bottleURL: bottle.url)
     }
 
