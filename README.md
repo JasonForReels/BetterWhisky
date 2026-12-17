@@ -94,6 +94,12 @@ Each mod in a profile has its own on/off switch. To play, press **Play** on the 
 profile button beside **Play** on the Library banner, or right-click a game and choose
 **Play With**. Mods update themselves; a profile's **⋯** menu copies, renames or removes it.
 
+**Share the game install (experimental).** By default each profile is its own copy of the game.
+To keep only the mods in each profile, turn on **Share the game install** in the game's Mods
+options (or **Share the Game Install** in one profile's **⋯** menu). Profiles then use the game
+Steam installed and add only their own mods, which saves disk space. It works best for profiles on
+the current game version: a profile that needs an older version still keeps its own older files.
+
 ### Play Town of Us: Mira, step by step
 
 1. Check your Mac: Apple menu → **About This Mac**. You need an **M1, M2, M3** or newer chip and

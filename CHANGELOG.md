@@ -6,6 +6,23 @@ What changed in each BetterWhisky release. Downloads are on the
 BetterWhisky is a fork of [frankea/Whisky](https://github.com/frankea/Whisky). Changes from
 before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHISKY-CHANGELOG.md).
 
+## [Unreleased]
+
+### Added
+- **Share the game install (experimental).** Profiles can keep only their own mods (BepInEx,
+  plugins, config) instead of a full copy of the game. BetterWhisky builds the profile's game
+  folder from the installed game plus those mods, linking the game's files instead of copying
+  them. Turn it on for every profile of a game with **Share the game install** in a game's Mods
+  options, or for one profile from its **⋯** menu. It's off by default, and turning it off gives
+  the profile its own copy of the game again, with its mods kept.
+
+### Known limits
+- A profile that uses an older game version for its mod keeps the files that differ from the
+  installed game, so it saves little space. The saving is biggest when a profile is on the
+  current game version.
+- A shared profile is rebuilt from the installed game each time it starts, so it follows Among Us
+  updates, except for files its mod keeps on an older game version.
+
 ## [1.5.2] - 2026-12-09
 
 ### Changed

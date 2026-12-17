@@ -427,6 +427,10 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
             Button("Rename…") {
                 nameRequest = ProfileNameRequest(kind: .rename, profile: profile, name: profile.name)
             }
+            Button(ModSharedProfile.isShared(profile.folder)
+                   ? "Use Its Own Copy of the Game" : "Share the Game Install (Experimental)") {
+                setShared(!ModSharedProfile.isShared(profile.folder), for: profile)
+            }
             Button("Show in Finder") {
                 NSWorkspace.shared.activateFileViewerSelecting([profile.folder])
             }
@@ -441,6 +445,30 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
         .disabled(busy != nil)
         .accessibilityLabel("More for \(profile.name)")
         .help("Turn off, copy, rename, show in Finder or remove")
+    }
+
+    /// Switches a profile between its own copy of the game and the shared install.
+    private func setShared(_ shared: Bool, for profile: Profile) {
+        let game = gameFolder
+        Task {
+            busy = shared ? "Sharing the game install…" : "Making its own copy…"
+            defer { busy = nil }
+            do {
+                try await Task.detached {
+                    if shared {
+                        try ModSharedProfile.enable(profile.folder, game: game)
+                    } else {
+                        try ModSharedProfile.disable(profile.folder, game: game)
+                    }
+                }.value
+                message = shared
+                    ? "\(profile.name) now shares the game install and keeps only its mods."
+                    : "\(profile.name) has its own copy of the game again."
+            } catch {
+                message = error.localizedDescription
+            }
+            await refresh()
+        }
     }
 
     private func statusBadge(_ text: String, color: Color) -> some View {
@@ -1705,6 +1733,20 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
         Task { await refresh() }
     }
 
+    /// Gets Steam, the account and the profile's game folder ready for a modded start.
+    private func prepareModdedStart(_ preset: ModPreset, appId: Int, modFolder: URL) async throws {
+        // Signed in, not a new player, and with this profile's own game settings.
+        ModAccountPrimer.seedDiscoveredSaves(bottleURL: program.bottle.url)
+        ModAccountPrimer.switchSettings(to: modFolder, bottleURL: program.bottle.url)
+        SteamModLauncher.ensureLoaderOverride(gameExecutable: program.url, bottle: program.bottle)
+        try await SteamModLauncher.prepare(appId: appId, bottle: program.bottle)
+        // The plain game signs in first when the account isn't connected yet.
+        await ModAccountPrimer.prepare(
+            appId: appId, gameFolder: gameFolder, modName: preset.name, bottle: program.bottle
+        )
+        try SteamModLauncher.refreshSharedProfile(modFolder, game: gameFolder)
+    }
+
     /// Switches the loader to `modFolder` (or off, for nil) and starts the
     /// game the way its preset says: through Steam for Steam games, whose
     /// sign-in only works when Steam launches them.
@@ -1717,11 +1759,7 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
                     let steamWasRunning = await SteamModLauncher.isSteamRunning()
                     let started = Date()
                     if let modFolder {
-                        // Signed in, not a new player, and with this profile's own game settings.
-                        ModAccountPrimer.seedDiscoveredSaves(bottleURL: program.bottle.url)
-                        ModAccountPrimer.switchSettings(to: modFolder, bottleURL: program.bottle.url)
-                        SteamModLauncher.ensureLoaderOverride(gameExecutable: program.url, bottle: program.bottle)
-                        try await SteamModLauncher.prepare(appId: appId, bottle: program.bottle)
+                        try await prepareModdedStart(preset, appId: appId, modFolder: modFolder)
                         let executable = ModInstaller.mainExecutable(in: modFolder, preferring: program.name)
                         try SteamModLauncher.select(executable, appId: appId, bottleURL: program.bottle.url)
                     } else {
