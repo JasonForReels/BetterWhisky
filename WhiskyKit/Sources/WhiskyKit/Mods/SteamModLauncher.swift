@@ -73,6 +73,13 @@ public enum SteamModLauncher {
         UserDefaults.standard.object(forKey: reduceMemoryKey) as? Bool ?? true
     }
 
+    /// The "Share the game install" setting (experimental): profiles keep only
+    /// their mods and are built from the installed game at each start. Off unless turned on.
+    public static let shareInstallKey = "modsShareInstall"
+    static var shareInstall: Bool {
+        UserDefaults.standard.bool(forKey: shareInstallKey)
+    }
+
     /// Rewrites every launcher script in the bottle, after a setting changes.
     public static func refreshScripts(bottleURL: URL) {
         let path = folder(bottleURL).path(percentEncoded: false)
