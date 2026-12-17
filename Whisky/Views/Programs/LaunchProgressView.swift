@@ -189,6 +189,7 @@ struct ModPickerSheet: View {
     @State private var expanded = true
     @State private var modsChanged = 0
     @AppStorage(SteamModLauncher.reduceMemoryKey) private var reduceMemory = true
+    @AppStorage(SteamModLauncher.shareInstallKey) private var shareInstall = false
 
     private var title: String {
         program.name.replacingOccurrences(of: ".exe", with: "", options: [.caseInsensitive, .backwards])
@@ -203,6 +204,10 @@ struct ModPickerSheet: View {
                         Text("Reduce memory use")
                         Text("Keeps the mod's .NET memory smaller. Turn off if a mod misbehaves.")
                     }
+                    Toggle(isOn: $shareInstall) {
+                        Text("Share the game install (experimental)")
+                        Text("Profiles keep only their mods instead of a copy of the game, which saves disk space.")
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -215,6 +220,19 @@ struct ModPickerSheet: View {
         }
         .navigationTitle("Mods for \(title)")
         .frame(width: 520, height: 560)
+        .onChange(of: shareInstall) {
+            let game = program.url.deletingLastPathComponent()
+            let share = shareInstall
+            Task.detached {
+                for profile in ModInstaller.installedModFolders(forGame: game) {
+                    if share {
+                        try? ModSharedProfile.enable(profile.folder, game: game)
+                    } else {
+                        try? ModSharedProfile.disable(profile.folder, game: game)
+                    }
+                }
+            }
+        }
         .onChange(of: reduceMemory) {
             // The launcher script carries the setting, so rewrite it now.
             SteamModLauncher.refreshScripts(bottleURL: program.bottle.url)

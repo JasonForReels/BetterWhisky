@@ -427,6 +427,10 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
             Button("Rename…") {
                 nameRequest = ProfileNameRequest(kind: .rename, profile: profile, name: profile.name)
             }
+            Button(ModSharedProfile.isShared(profile.folder)
+                   ? "Use Its Own Copy of the Game" : "Share the Game Install (Experimental)") {
+                setShared(!ModSharedProfile.isShared(profile.folder), for: profile)
+            }
             Button("Show in Finder") {
                 NSWorkspace.shared.activateFileViewerSelecting([profile.folder])
             }
@@ -441,6 +445,30 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
         .disabled(busy != nil)
         .accessibilityLabel("More for \(profile.name)")
         .help("Turn off, copy, rename, show in Finder or remove")
+    }
+
+    /// Switches a profile between its own copy of the game and the shared install.
+    private func setShared(_ shared: Bool, for profile: Profile) {
+        let game = gameFolder
+        Task {
+            busy = shared ? "Sharing the game install…" : "Making its own copy…"
+            defer { busy = nil }
+            do {
+                try await Task.detached {
+                    if shared {
+                        try ModSharedProfile.enable(profile.folder, game: game)
+                    } else {
+                        try ModSharedProfile.disable(profile.folder, game: game)
+                    }
+                }.value
+                message = shared
+                    ? "\(profile.name) now shares the game install and keeps only its mods."
+                    : "\(profile.name) has its own copy of the game again."
+            } catch {
+                message = error.localizedDescription
+            }
+            await refresh()
+        }
     }
 
     private func statusBadge(_ text: String, color: Color) -> some View {
