@@ -80,6 +80,16 @@ public enum SteamModLauncher {
         UserDefaults.standard.bool(forKey: shareInstallKey)
     }
 
+    /// Rebuilds a profile that shares the installed game from it, before the profile
+    /// starts. The setting makes every profile share it. Does nothing for other profiles.
+    public static func refreshSharedProfile(_ copy: URL, game: URL) throws {
+        if shareInstall {
+            try ModSharedProfile.enable(copy, game: game)
+        } else if ModSharedProfile.isShared(copy) {
+            try ModSharedProfile.refresh(copy, game: game)
+        }
+    }
+
     /// Rewrites every launcher script in the bottle, after a setting changes.
     public static func refreshScripts(bottleURL: URL) {
         let path = folder(bottleURL).path(percentEncoded: false)
@@ -231,13 +241,7 @@ public enum SteamModLauncher {
         await ModAccountPrimer.prepare(
             appId: appId, gameFolder: version.gameFolder, modName: version.modName, bottle: bottle
         )
-        // A profile that shares the installed game is rebuilt from it now, after
-        // the plain game has signed in, and the setting makes every profile share it.
-        if shareInstall {
-            try ModSharedProfile.enable(copy, game: version.gameFolder)
-        } else if ModSharedProfile.isShared(copy) {
-            try ModSharedProfile.refresh(copy, game: version.gameFolder)
-        }
+        try refreshSharedProfile(copy, game: version.gameFolder)
         try select(ModInstaller.mainExecutable(in: copy), appId: appId, bottleURL: bottle.url)
     }
 
