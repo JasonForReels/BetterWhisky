@@ -6,7 +6,7 @@ What changed in each BetterWhisky release. Downloads are on the
 BetterWhisky is a fork of [frankea/Whisky](https://github.com/frankea/Whisky). Changes from
 before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHISKY-CHANGELOG.md).
 
-## [Unreleased]
+## [1.6.0] - 2026-12-17
 
 ### Added
 - **Share the game install (experimental).** Profiles can keep only their own mods (BepInEx,
