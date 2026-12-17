@@ -1591,6 +1591,20 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
         Task { await refresh() }
     }
 
+    /// Gets Steam, the account and the profile's game folder ready for a modded start.
+    private func prepareModdedStart(_ preset: ModPreset, appId: Int, modFolder: URL) async throws {
+        // Signed in, not a new player, and with this profile's own game settings.
+        ModAccountPrimer.seedDiscoveredSaves(bottleURL: program.bottle.url)
+        ModAccountPrimer.switchSettings(to: modFolder, bottleURL: program.bottle.url)
+        SteamModLauncher.ensureLoaderOverride(gameExecutable: program.url, bottle: program.bottle)
+        try await SteamModLauncher.prepare(appId: appId, bottle: program.bottle)
+        // The plain game signs in first when the account isn't connected yet.
+        await ModAccountPrimer.prepare(
+            appId: appId, gameFolder: gameFolder, modName: preset.name, bottle: program.bottle
+        )
+        try SteamModLauncher.refreshSharedProfile(modFolder, game: gameFolder)
+    }
+
     /// Switches the loader to `modFolder` (or off, for nil) and starts the
     /// game the way its preset says: through Steam for Steam games, whose
     /// sign-in only works when Steam launches them.
@@ -1603,11 +1617,7 @@ struct ModsSectionView: View { // swiftlint:disable:this type_body_length
                     let steamWasRunning = await SteamModLauncher.isSteamRunning()
                     let started = Date()
                     if let modFolder {
-                        // Signed in, not a new player, and with this profile's own game settings.
-                        ModAccountPrimer.seedDiscoveredSaves(bottleURL: program.bottle.url)
-                        ModAccountPrimer.switchSettings(to: modFolder, bottleURL: program.bottle.url)
-                        SteamModLauncher.ensureLoaderOverride(gameExecutable: program.url, bottle: program.bottle)
-                        try await SteamModLauncher.prepare(appId: appId, bottle: program.bottle)
+                        try await prepareModdedStart(preset, appId: appId, modFolder: modFolder)
                         let executable = ModInstaller.mainExecutable(in: modFolder, preferring: program.name)
                         try SteamModLauncher.select(executable, appId: appId, bottleURL: program.bottle.url)
                     } else {
