@@ -6,9 +6,15 @@ What changed in each BetterWhisky release. Downloads are on the
 BetterWhisky is a fork of [frankea/Whisky](https://github.com/frankea/Whisky). Changes from
 before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHISKY-CHANGELOG.md).
 
-## [Unreleased]
+## [1.6.0] - 2026-12-22
 
 ### Added
+- **One game install for all profiles (experimental).** Profiles can keep only their own mods
+  (BepInEx, plugins, config) instead of a full copy of the game. BetterWhisky builds the profile's
+  game folder from the installed game plus those mods, linking the game's files instead of copying
+  them. Turn it on for every profile of a game with **One game install for all profiles**, the first
+  option in a game's Mods window, or for one profile from its **⋯** menu. It's off by default, and
+  turning it off gives the profile its own copy of the game again, with its mods kept.
 - **Games come to the front when they open,** like on Windows. When you press **Play**, the game's
   window comes forward the moment it opens and BetterWhisky minimizes to the Dock, so you no
   longer have to click the game to reach it. The first time, macOS asks whether BetterWhisky may
@@ -19,6 +25,9 @@ before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHI
   its loading screen opens next**. Other games and mods keep the step-by-step screen as before.
 - **A close button** on the loading screen, like Steam's. It closes the screen only; the game keeps
   starting.
+
+### Changed
+- **Virtual Desktop** shows in the Display section's Simple mode, not only under Advanced.
 
 ### Fixed
 - **Steam stuck on its spinner.** Steam's sign-in and main windows never loaded when started from
@@ -31,21 +40,6 @@ before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHI
   Wine when your displays change: quietly when nothing of yours is open, and it asks first when
   programs are open. Turn it off with **Restart Wine when displays change** in a bottle's
   **Graphics & Display** settings.
-
-### Changed
-- **Virtual Desktop** shows in the Display section's Simple mode, not only under Advanced.
-- **One game install for all profiles** (was **Share the game install**) is now the first option
-  in a game's Mods window, not at the bottom.
-
-## [1.6.0] - 2026-12-17
-
-### Added
-- **Share the game install (experimental).** Profiles can keep only their own mods (BepInEx,
-  plugins, config) instead of a full copy of the game. BetterWhisky builds the profile's game
-  folder from the installed game plus those mods, linking the game's files instead of copying
-  them. Turn it on for every profile of a game with **Share the game install** in a game's Mods
-  options, or for one profile from its **⋯** menu. It's off by default, and turning it off gives
-  the profile its own copy of the game again, with its mods kept.
 
 ### Known limits
 - A profile that uses an older game version for its mod keeps the files that differ from the
