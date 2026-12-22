@@ -60,10 +60,18 @@ struct LaunchProgressView: View {
                 ? [plugins, "First start: getting the game ready for the mod. This takes a few minutes, once."]
                     .compactMap { $0 }.joined(separator: " · ")
                 : plugins
-            steps.append(Step(id: .mod, title: "Loading \(modName)", detail: detail))
+            // A mod with its own loading screen takes over from here, so this
+            // step only says the game is on its way, not that it's ready.
+            let title = hasOwnSplash ? "Loading game: its loading screen opens next" : "Loading \(modName)"
+            steps.append(Step(id: .mod, title: title, detail: detail))
         }
         steps.append(Step(id: .window, title: "Opening the game"))
         return steps
+    }
+
+    /// Whether the mod brings its own loading screen (Town of Us: Mira does).
+    private var hasOwnSplash: Bool {
+        request.modName != nil && ModSplashScreen.isShipped(in: request.monitor.gameFolder)
     }
 
     var body: some View {
@@ -94,6 +102,10 @@ struct LaunchProgressView: View {
         .padding(20)
         .frame(width: 420)
         .task { await watch() }
+        .onAppear {
+            // Runs on its own, so the game still comes forward after this screen closes.
+            ModSplashScreen.bringGameForwardWhenOpen(title: request.title, afterSplash: hasOwnSplash)
+        }
         .task { await loadArtwork() }
     }
 
@@ -122,6 +134,20 @@ struct LaunchProgressView: View {
             .padding(16)
         }
         .frame(height: 132)
+        .overlay(alignment: .topTrailing) {
+            // Closes this screen only; the game keeps starting.
+            Button(action: onClose) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.white)
+                    .frame(width: 24, height: 24)
+                    .background(.black.opacity(0.45), in: Circle())
+            }
+            .buttonStyle(.plain)
+            .help("Close")
+            .accessibilityLabel("Close")
+            .padding(10)
+        }
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
@@ -160,6 +186,14 @@ struct LaunchProgressView: View {
             let latest = await Task.detached { monitor.progress(steamWasRunning: wasRunning) }.value
             withAnimation(.easeOut(duration: 0.2)) { progress = latest }
             now = Date()
+            // Some mods (Town of Us: Mira) bring their own loading screen. Once
+            // it's up, it shows the progress: bring it forward and step aside.
+            if hasOwnSplash, let splash = await ModSplashScreen.runningPID() {
+                onClose()
+                ModSplashScreen.bringForward(splash)
+                minimizeBetterWhisky()
+                return
+            }
             if latest.stage == .done {
                 // BepInEx writes the game's interop on the first start, so that's
                 // when the mod can first be pre-compiled for the next one.
@@ -169,9 +203,21 @@ struct LaunchProgressView: View {
                 }
                 try? await Task.sleep(for: .seconds(2))
                 onClose()
+                minimizeBetterWhisky()
                 return
             }
             try? await Task.sleep(for: .seconds(1))
+        }
+    }
+
+    /// The game is open: BetterWhisky gets out of its way, to the Dock.
+    private func minimizeBetterWhisky() {
+        Task { @MainActor in
+            // Let the sheet finish closing first; a window can't minimize with one open.
+            try? await Task.sleep(for: .milliseconds(400))
+            for window in NSApp.windows where window.isVisible && window.canBecomeMain {
+                window.miniaturize(nil)
+            }
         }
     }
 
@@ -236,6 +282,116 @@ struct ModPickerSheet: View {
         .onChange(of: reduceMemory) {
             // The launcher script carries the setting, so rewrite it now.
             SteamModLauncher.refreshScripts(bottleURL: program.bottle.url)
+        }
+    }
+}
+
+/// A mod's own loading screen, such as the BepInEx splash that Town of Us: Mira
+/// ships ("Among Us is loading"), which runs as its own Wine process.
+enum ModSplashScreen {
+    static let executableName = "ThetaHalo.BepInExSplash.exe"
+
+    /// Whether a mod profile ships the splash screen. A profile that shares the
+    /// game install keeps BepInEx under `game` (and its own files under `overlay`).
+    static func isShipped(in profile: URL) -> Bool {
+        ["", "game", "overlay"].contains { sub in
+            let patchers = (sub.isEmpty ? profile : profile.appending(path: sub)).appending(path: "BepInEx/patchers")
+            let path = patchers.path(percentEncoded: false)
+            let folders = (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []
+            return folders.contains { folder in
+                let exe = patchers.appending(path: folder).appending(path: executableName)
+                return FileManager.default.fileExists(atPath: exe.path(percentEncoded: false))
+            }
+        }
+    }
+
+    /// The process running `executable` (the splash screen by default), if
+    /// any. Wine shows a program's Windows path as its command, so this
+    /// matches the first `.exe` in it: a script that only names the game
+    /// further along its command line isn't the game.
+    static func runningPID(executable: String = executableName) async -> pid_t? {
+        await Task.detached {
+            let process = Process()
+            process.executableURL = URL(filePath: "/bin/ps")
+            process.arguments = ["-Ao", "pid=,command="]
+            let pipe = Pipe()
+            process.standardOutput = pipe
+            process.standardError = FileHandle.nullDevice
+            guard (try? process.run()) != nil else { return nil }
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            process.waitUntilExit()
+            let lines = (String(bytes: data, encoding: .utf8) ?? "").split(separator: "\n")
+            let name = executable.lowercased()
+            guard let line = lines.first(where: { line in
+                let command = line.lowercased()
+                guard let exe = command.range(of: ".exe") else { return false }
+                let program = command[..<exe.upperBound]
+                return program.hasSuffix("\\" + name) || program.hasSuffix(" " + name) || program.hasSuffix("/" + name)
+            }) else { return nil }
+            return pid_t(line.trimmingCharacters(in: .whitespaces).prefix { $0.isNumber })
+        }.value
+    }
+
+    /// Brings the game to the front the moment its window opens, the way
+    /// Windows puts a game it starts in front. A mod's splash screen stays in
+    /// front while it's up: the game comes forward once the splash has closed.
+    @MainActor
+    static func bringGameForwardWhenOpen(title: String, afterSplash: Bool) {
+        Task { @MainActor in
+            let deadline = Date().addingTimeInterval(600)
+            var splashSeen = false
+            var windowSince: Date?
+            while Date() < deadline {
+                try? await Task.sleep(for: .milliseconds(400))
+                if afterSplash, await runningPID() != nil {
+                    splashSeen = true
+                    continue
+                }
+                guard let game = await runningPID(executable: title + ".exe"), hasWindow(game) else {
+                    windowSince = nil
+                    continue
+                }
+                let since = windowSince ?? Date()
+                windowSince = since
+                // Waits for the splash, unless it hasn't shown up 20 s into the window.
+                if afterSplash, !splashSeen, Date().timeIntervalSince(since) < 20 { continue }
+                bringForward(game)
+                return
+            }
+        }
+    }
+
+    /// Whether the process has a normal window on screen.
+    static func hasWindow(_ pid: pid_t) -> Bool {
+        let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
+        return windows.contains { window in
+            (window[kCGWindowOwnerPID as String] as? pid_t) == pid
+                && (window[kCGWindowLayer as String] as? Int) == 0
+        }
+    }
+
+    /// Puts a game or its splash screen in front, as Windows does for a game it
+    /// starts. macOS ignores a plain activate from an app in the background
+    /// (BetterWhisky is minimized by then), so this asks System Events, which
+    /// macOS asks the player to allow once. The window can open a moment after
+    /// its process, so it tries for a few seconds.
+    @MainActor
+    static func bringForward(_ pid: pid_t) {
+        Task { @MainActor in
+            for _ in 0 ..< 8 {
+                guard let app = NSRunningApplication(processIdentifier: pid), !app.isTerminated else { return }
+                if NSWorkspace.shared.frontmostApplication?.processIdentifier == pid { return }
+                if NSApp.isActive { NSApp.yieldActivation(to: app) }
+                app.activate()
+                try? await Task.sleep(for: .milliseconds(300))
+                if NSWorkspace.shared.frontmostApplication?.processIdentifier != pid {
+                    let source = "tell application \"System Events\" to set frontmost of "
+                        + "(first process whose unix id is \(pid)) to true"
+                    var error: NSDictionary?
+                    NSAppleScript(source: source)?.executeAndReturnError(&error)
+                }
+                try? await Task.sleep(for: .milliseconds(700))
+            }
         }
     }
 }

@@ -8,6 +8,18 @@ before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHI
 
 ## [Unreleased]
 
+### Added
+- **Games come to the front when they open,** like on Windows. When you press **Play**, the game's
+  window comes forward the moment it opens and BetterWhisky minimizes to the Dock, so you no
+  longer have to click the game to reach it. The first time, macOS asks whether BetterWhisky may
+  control System Events: allow it, so BetterWhisky can bring the game forward.
+- **Town of Us: Mira's own loading screen.** The mod's "Among Us is loading" splash now takes over
+  from BetterWhisky's loading screen as soon as it opens, in front of everything, and the game
+  comes forward once the splash closes. Until then, BetterWhisky's screen shows **Loading game:
+  its loading screen opens next**. Other games and mods keep the step-by-step screen as before.
+- **A close button** on the loading screen, like Steam's. It closes the screen only; the game keeps
+  starting.
+
 ### Fixed
 - **Steam stuck on its spinner.** Steam's sign-in and main windows never loaded when started from
   BetterWhisky. A setting it was started with (`STEAM_RUNTIME=0`) now stops current Steam from
