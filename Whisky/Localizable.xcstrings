@@ -112663,13 +112663,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When enabled, Wine renders into a virtual screen of the chosen size."
+            "value" : "When enabled, Wine renders into a virtual screen of the chosen size. Turn this on if plugging in or unplugging a monitor turns the game window into a solid colour."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When enabled, Wine renders into a virtual screen of the chosen size."
+            "value" : "When enabled, Wine renders into a virtual screen of the chosen size. Turn this on if plugging in or unplugging a monitor turns the game window into a solid colour."
           }
         },
         "es" : {
@@ -114864,6 +114864,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已安裝的 Wine 執行階段未包含 DXMT。請在 Whisky 的設定流程中更新執行階段後重試。"
+          }
+        }
+      }
+    },
+    "displayChange.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your displays changed"
+          }
+        }
+      }
+    },
+    "displayChange.message %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programs open in %@ may show a solid colour until Wine restarts. Restart Wine now? Open programs will close; save your game first."
+          }
+        }
+      }
+    },
+    "displayChange.restart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart Wine"
+          }
+        }
+      }
+    },
+    "displayChange.notNow" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Now"
+          }
+        }
+      }
+    },
+    "config.display.resetOnChange" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart Wine when displays change"
+          }
+        }
+      }
+    },
+    "config.display.resetOnChange.info" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixes the solid-colour window after plugging in or unplugging a monitor. Asks first if programs are open. Applies to all bottles."
           }
         }
       }

@@ -91,8 +91,10 @@ extension SteamLibraryModel {
                         await reload()
                         return
                     }
-                    // Signed in, Steam opens its library window: hide it.
-                    try? await SteamInstallService.hideAfterSignIn(bottle: bottle)
+                    // Signed in, Steam opens its library window: hide it. Not
+                    // awaited: Steam can ignore -shutdown under Wine, and setup
+                    // must not wait on it.
+                    Task { try? await SteamInstallService.hideAfterSignIn(bottle: bottle) }
                 }
                 setupStep = .loadingLibrary
                 await waitForLibraryCache(in: bottle)

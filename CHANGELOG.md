@@ -6,6 +6,25 @@ What changed in each BetterWhisky release. Downloads are on the
 BetterWhisky is a fork of [frankea/Whisky](https://github.com/frankea/Whisky). Changes from
 before the fork, up to Whisky 3.10.2, are in [docs/WHISKY-CHANGELOG.md](docs/WHISKY-CHANGELOG.md).
 
+## [Unreleased]
+
+### Fixed
+- **Steam stuck on its spinner.** Steam's sign-in and main windows never loaded when started from
+  BetterWhisky. A setting it was started with (`STEAM_RUNTIME=0`) now stops current Steam from
+  opening its window under Wine, so it's no longer set.
+- **Set Up stuck on "Sign in to Steam".** After you signed in, setup waited for Steam to close so
+  it could restart it in the background, and Steam under Wine ignores that request. Setup now
+  goes straight on to loading your library, and closes Steam itself if it won't close in a minute.
+- **Solid-colour game window after plugging in or unplugging a monitor.** BetterWhisky now restarts
+  Wine when your displays change: quietly when nothing of yours is open, and it asks first when
+  programs are open. Turn it off with **Restart Wine when displays change** in a bottle's
+  **Graphics & Display** settings.
+
+### Changed
+- **Virtual Desktop** shows in the Display section's Simple mode, not only under Advanced.
+- **One game install for all profiles** (was **Share the game install**) is now the first option
+  in a game's Mods window, not at the bottom.
+
 ## [1.6.0] - 2026-12-17
 
 ### Added

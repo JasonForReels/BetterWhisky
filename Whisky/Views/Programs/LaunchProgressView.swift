@@ -198,17 +198,17 @@ struct ModPickerSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             Form {
-                ModsSectionView(program: program, isExpanded: $expanded, modsChanged: $modsChanged)
-                Section("Options") {
+                Section("Profile Options") {
+                    Toggle(isOn: $shareInstall) {
+                        Text("One game install for all profiles (experimental)")
+                        Text("Each profile keeps only its own mods, like BepInEx, not a full game copy. Saves space.")
+                    }
                     Toggle(isOn: $reduceMemory) {
                         Text("Reduce memory use")
                         Text("Keeps the mod's .NET memory smaller. Turn off if a mod misbehaves.")
                     }
-                    Toggle(isOn: $shareInstall) {
-                        Text("Share the game install (experimental)")
-                        Text("Profiles keep only their mods instead of a copy of the game, which saves disk space.")
-                    }
                 }
+                ModsSectionView(program: program, isExpanded: $expanded, modsChanged: $modsChanged)
             }
             .formStyle(.grouped)
             HStack {

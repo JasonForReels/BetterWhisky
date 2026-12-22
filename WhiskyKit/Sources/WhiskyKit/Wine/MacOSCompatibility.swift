@@ -95,8 +95,6 @@ public struct MacOSFix: Sendable {
             String(localized: "launcher.platformFix.reason.metalDebugLayer")
         case "WINEFSYNC":
             String(localized: "launcher.platformFix.reason.fsync")
-        case "STEAM_RUNTIME":
-            String(localized: "launcher.platformFix.reason.steamRuntime")
         default:
             reason
         }
@@ -153,11 +151,6 @@ public enum MacOSCompatibilityFixes {
             key: "WINEFSYNC", value: "0",
             reason: "Disables fsync due to 15.4 security model changes",
             appliesFrom: .sequoia15_4, category: .threading
-        ),
-        MacOSFix(
-            key: "STEAM_RUNTIME", value: "0",
-            reason: "Disables Steam Runtime (incompatible with Wine on macOS 15.4+)",
-            appliesFrom: .sequoia15_4, category: .compatibility
         )
     ]
 

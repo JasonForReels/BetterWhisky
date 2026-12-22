@@ -331,9 +331,11 @@ public enum SteamInstallService {
         while ContinuousClock.now < deadline {
             try? await Task.sleep(for: .seconds(2))
             if await !SteamLauncher.isClientRunning(bottle: bottle, hostSteamPIDs: SteamLauncher.hostSteamPIDs()) {
-                break
+                return true
             }
         }
+        // Steam under Wine can ignore -shutdown: stop the bottle instead.
+        await Wine.terminateBottle(bottle)
         return true
     }
 }

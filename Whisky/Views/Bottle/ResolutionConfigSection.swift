@@ -22,6 +22,7 @@ import WhiskyKit
 struct ResolutionConfigSection: View {
     @ObservedObject var bottle: Bottle
     @AppStorage("displayAdvancedMode") private var advancedMode: Bool = false
+    @AppStorage(DisplayChangeWatcher.enabledKey) private var resetOnDisplayChange: Bool = true
     @State private var hasRunningProcesses: Bool = false
     @State private var widthText: String = ""
     @State private var heightText: String = ""
@@ -37,25 +38,35 @@ struct ResolutionConfigSection: View {
             .pickerStyle(.segmented)
             .labelsHidden()
 
-            // Simple mode: read-only summary
-            if !advancedMode {
+            // The Virtual Desktop toggle shows in both modes so it is easy to find.
+            Toggle(isOn: $bottle.settings.virtualDesktopEnabled) {
+                VStack(alignment: .leading) {
+                    Text("config.virtualDesktop")
+                    Text("config.virtualDesktop.info")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .onChange(of: bottle.settings.virtualDesktopEnabled) { _, enabled in
+                persistVirtualDesktop(enabled: enabled)
+            }
+
+            Toggle(isOn: $resetOnDisplayChange) {
+                VStack(alignment: .leading) {
+                    Text("config.display.resetOnChange")
+                    Text("config.display.resetOnChange.info")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            // Simple mode: read-only summary of the size
+            if !advancedMode && bottle.settings.virtualDesktopEnabled {
                 virtualDesktopSummary
             }
 
-            // Advanced mode: full controls
+            // Advanced mode: size controls
             if advancedMode {
-                Toggle(isOn: $bottle.settings.virtualDesktopEnabled) {
-                    VStack(alignment: .leading) {
-                        Text("config.virtualDesktop")
-                        Text("config.virtualDesktop.info")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .onChange(of: bottle.settings.virtualDesktopEnabled) { _, enabled in
-                    persistVirtualDesktop(enabled: enabled)
-                }
-
                 if bottle.settings.virtualDesktopEnabled {
                     Picker("config.virtualDesktop.resolution", selection: $bottle.settings.resolutionPreset) {
                         ForEach(ResolutionPreset.allCases, id: \.self) { preset in
@@ -98,7 +109,7 @@ struct ResolutionConfigSection: View {
 
     private var virtualDesktopSummary: some View {
         HStack {
-            Text("config.virtualDesktop")
+            Text("config.virtualDesktop.resolution")
                 .foregroundStyle(.secondary)
             Spacer()
             if bottle.settings.virtualDesktopEnabled {

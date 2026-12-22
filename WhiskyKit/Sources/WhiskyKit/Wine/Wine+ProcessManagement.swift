@@ -230,7 +230,7 @@ public extension Wine {
     /// - Parameter bottle: The bottle to probe.
     /// - Returns: The bottle's state.
     @MainActor
-    static func runState(for bottle: Bottle) async -> BottleRunState {
+    public static func runState(for bottle: Bottle) async -> BottleRunState {
         let wineserverRunning = await isWineserverRunning(for: bottle)
         // Read after the probe, so a launch registered while it ran counts.
         let registry = ProcessRegistry.shared

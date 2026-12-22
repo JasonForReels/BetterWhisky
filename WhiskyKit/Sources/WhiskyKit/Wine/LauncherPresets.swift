@@ -203,8 +203,8 @@ public enum LauncherType: String, Codable, CaseIterable, Sendable, Identifiable 
             // for all launchers. We only set Steam-specific variant here.
             env["STEAM_DISABLE_CEF_SANDBOX"] = "1"
 
-            // Steam Runtime causes issues under Wine
-            env["STEAM_RUNTIME"] = "0"
+            // No STEAM_RUNTIME=0: with it, Steam's window never opens
+            // (tested 2026-12-22, Wine 11.19, Steam 1797451042).
 
             // Reduce UI stuttering in Steam client
             env["DXVK_ASYNC"] = "1"

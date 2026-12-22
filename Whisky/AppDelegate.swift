@@ -57,6 +57,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             await TempFileTracker.shared.cleanupOldFiles(olderThan: 24 * 60 * 60)
         }
 
+        DisplayChangeWatcher.shared.start()
         startSessionRecord()
         let sessionStore = sessionStore
         launchSessionObserver = NotificationCenter.default.addObserver(

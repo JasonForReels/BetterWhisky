@@ -50,7 +50,7 @@ final class UnreadEnvironmentVariablesTests: XCTestCase {
         let keys = Set(MacOSCompatibilityFixes.allFixes.map(\.key))
         XCTAssertEqual(
             keys,
-            ["STEAM_DISABLE_CEF_SANDBOX", "CEF_DISABLE_SANDBOX", "MTL_DEBUG_LAYER", "WINEFSYNC", "STEAM_RUNTIME"]
+            ["STEAM_DISABLE_CEF_SANDBOX", "CEF_DISABLE_SANDBOX", "MTL_DEBUG_LAYER", "WINEFSYNC"]
         )
     }
 

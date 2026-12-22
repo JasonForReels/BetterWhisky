@@ -41,7 +41,7 @@ final class LauncherPresetTests: XCTestCase {
         XCTAssertNil(env["CEF_DISABLE_SANDBOX"], "Should be set globally, not in preset")
 
         // Steam runtime causes issues under Wine
-        XCTAssertEqual(env["STEAM_RUNTIME"], "0")
+        XCTAssertNil(env["STEAM_RUNTIME"])
     }
 
     func testSteamPresetSetsNoWinHTTPTimeouts() {

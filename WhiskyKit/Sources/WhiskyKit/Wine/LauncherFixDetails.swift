@@ -39,11 +39,6 @@ extension LauncherType {
                     category: .sandbox
                 ),
                 LauncherFixDetail(
-                    key: "STEAM_RUNTIME", value: "0",
-                    reason: LauncherFixReason.steamRuntime,
-                    category: .compatibility
-                ),
-                LauncherFixDetail(
                     key: "DXVK_ASYNC", value: "1",
                     reason: LauncherFixReason.steamDxvkAsync,
                     category: .graphics

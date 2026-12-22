@@ -389,7 +389,7 @@ final class LauncherDiagnosticsTests: XCTestCase {
         // Verify Steam-specific environment variables are merged
         XCTAssertEqual(env["STEAM_DISABLE_CEF_SANDBOX"], "1", "Steam-specific CEF disable from preset")
         XCTAssertEqual(env["CEF_DISABLE_SANDBOX"], "1", "Global CEF disable from MacOSCompatibility")
-        XCTAssertEqual(env["STEAM_RUNTIME"], "0")
+        XCTAssertNil(env["STEAM_RUNTIME"])
         XCTAssertEqual(env["DXVK_ASYNC"], "1")
     }
 
